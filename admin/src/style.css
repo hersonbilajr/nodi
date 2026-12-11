@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root {font-family:system-ui,sans-serif;color:#132f35;background:#edf4ef}
+input {width:100%;border:1px solid #728785;border-radius:.5rem;padding:.7rem;margin:.4rem 0 1rem}
+button {background:#07534e;color:white;border-radius:.5rem;padding:.75rem 1.1rem;font-weight:650}
+button:disabled {opacity:.55}
+:focus-visible {outline:3px solid #cc8214;outline-offset:3px}
