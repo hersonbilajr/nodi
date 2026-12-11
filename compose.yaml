@@ -1,0 +1,41 @@
+name: nodi
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: nodi
+      POSTGRES_USER: nodi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run the environment setup}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nodi -d nodi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/nodi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run the environment setup}
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  gateway:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on: [backend]
+volumes:
+  dbdata: {}
