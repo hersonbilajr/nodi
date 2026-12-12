@@ -2,7 +2,7 @@
 
 ## Fluxo da Etapa 2
 
-1. O passageiro define dois pontos no mapa, por pesquisa ou a partir dos favoritos. Pode obter a partida por GPS. As permissões de localização limitam-se ao uso da app.
+1. O passageiro define dois pontos no mapa, por pesquisa ou a partir dos favoritos. Ao abrir o planeador, a app tenta obter a partida por GPS. Uma escolha manual tem prioridade sobre uma resposta tardia do GPS. As permissões de localização limitam-se ao uso da app.
 2. O cliente aguarda 500 ms após a última alteração e pesquisa a partir de três caracteres. A API filtra resultados do [Photon](https://github.com/komoot/photon) pela área piloto e acrescenta sugestões locais. Se o serviço externo falhar, devolve `limited: true`. Esta alternativa exige acesso à API NODI.
 3. A API envia as coordenadas ao [OSRM](https://github.com/Project-OSRM/osrm-backend) local, na ordem longitude, latitude. O perfil automóvel é comum às três categorias e não inclui trânsito em tempo real. O ponto tem de ficar a até 350 m de um segmento acessível. A área piloto é um rectângulo entre 32,32 e 32,77 E e entre 25,72 e 26,08 S. As fronteiras administrativas podem diferir.
 4. A zona da partida e a hora de Maputo determinam a tarifa por categoria activa. Ganha a zona com maior prioridade, depois o intervalo horário mais curto e, em caso de empate, o maior identificador de tarifa. O início do intervalo está incluído e o fim excluído. Para atravessar a meia-noite usar dois intervalos.

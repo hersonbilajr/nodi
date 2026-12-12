@@ -78,7 +78,7 @@ Executa os comandos de arranque no início deste guia. O primeiro build do OSRM 
 ### Critérios de aceitação
 
 - Entrar na app do passageiro com um número de teste e o código local. Confirmar que aparece **Planear viagem**.
-- No emulador, definir a posição GPS em latitude -25.9692 e longitude 32.5732. Tocar no ícone de localização e autorizar o acesso. Repetir com permissão recusada e confirmar que a pesquisa e o toque no mapa continuam disponíveis.
+- No emulador, definir a posição GPS em latitude -25.9692 e longitude 32.5732. Autorizar o acesso ao abrir o planeador. Confirmar a posição indicada e usar o ícone de localização para actualizar. Repetir com permissão recusada e confirmar que a pesquisa e o toque no mapa continuam disponíveis.
 - Escolher **Maputo · centro** como partida e **Matola · centro** como destino através da pesquisa. Guardar um ponto com a estrela, voltar a abrir a pesquisa vazia, escolher o favorito e depois removê-lo.
 - Tocar em **Calcular estimativa**. Verificar o traçado, distância, duração e três categorias em MZN. Tocar em **Ver percurso** e confirmar as instruções. Seleccionar outra categoria e confirmar a mudança de selecção.
 - Alterar um ponto e confirmar que os preços anteriores desaparecem. Voltar a calcular e esperar cinco minutos. A app deve solicitar novo cálculo.

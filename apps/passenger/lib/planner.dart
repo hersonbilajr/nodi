@@ -28,6 +28,9 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && revision == 0) locate();
+    });
   }
 
   @override
@@ -102,6 +105,7 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
       if (!await Geolocator.isLocationServiceEnabled())
         throw StateError('Activa a localização ou escolhe a partida no mapa.');
       var permission = await Geolocator.checkPermission();
+      if (!mounted || key != revision) return;
       if (permission == LocationPermission.denied)
         permission = await Geolocator.requestPermission();
       if (permission != LocationPermission.always &&
@@ -109,6 +113,7 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
         throw StateError(
             'Sem acesso à localização. Escolhe a partida no mapa ou permite o acesso nas definições.');
       }
+      if (!mounted || key != revision) return;
       final p = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
               accuracy: LocationAccuracy.high,
