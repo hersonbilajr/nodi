@@ -55,3 +55,47 @@ npm run lint
 npm run build
 ```
 Em cada app: `flutter pub get`, `flutter analyze`, `flutter test`. No pacote partilhado: `flutter pub get` e `flutter analyze`.
+
+## Etapa 2 no VS Code
+
+Com Git, VS Code, Docker Desktop, Python 3, Flutter 3.32.8 e emulador Android instalados, clonar uma única vez em PowerShell.
+
+```powershell
+git clone https://github.com/hersonbilajr/nodi.git
+Set-Location nodi
+code .
+```
+
+Se já tiveres o projecto, abre a pasta nodi e actualiza a cópia local com as tuas alterações guardadas.
+
+```powershell
+git switch main
+git pull --ff-only origin main
+```
+
+Executa os comandos de arranque no início deste guia. O primeiro build do OSRM descarrega cerca de 245 MB de dados além das imagens e dependências. O tamanho varia com a actualização do mapa. Verifica `docker compose logs osrm backend` se o serviço demorar. Abre um emulador e segue a secção Apps Flutter. Se solicitado pelo Android Studio, instala o NDK 28.1.13356709. A página web na porta 8080 é o painel administrativo.
+
+### Critérios de aceitação
+
+- Entrar na app do passageiro com um número de teste e o código local. Confirmar que aparece **Planear viagem**.
+- No emulador, definir a posição GPS em latitude -25.9692 e longitude 32.5732. Tocar no ícone de localização e autorizar o acesso. Repetir com permissão recusada e confirmar que a pesquisa e o toque no mapa continuam disponíveis.
+- Escolher **Maputo · centro** como partida e **Matola · centro** como destino através da pesquisa. Guardar um ponto com a estrela, voltar a abrir a pesquisa vazia, escolher o favorito e depois removê-lo.
+- Tocar em **Calcular estimativa**. Verificar o traçado, distância, duração e três categorias em MZN. Tocar em **Ver percurso** e confirmar as instruções. Seleccionar outra categoria e confirmar a mudança de selecção.
+- Alterar um ponto e confirmar que os preços anteriores desaparecem. Voltar a calcular e esperar cinco minutos. A app deve solicitar novo cálculo.
+- Escolher um ponto fora da região e confirmar que nenhum preço é apresentado.
+
+### Teste da API sem emulador
+
+Executar após obter $headers no exemplo de autenticação, antes de terminar a sessão.
+
+```powershell
+$journey = @{
+    origin = @{lat=-25.9692; lon=32.5732}
+    destination = @{lat=-25.9622; lon=32.4589}
+} | ConvertTo-Json
+$estimate = Invoke-RestMethod "$api/quotes" -Method Post -Headers $headers -ContentType 'application/json' -Body $journey
+$estimate.route | Select-Object meters,seconds
+$estimate.quotes | Select-Object name,@{Name='MZN';Expression={$_.totalCents / 100}}
+```
+
+Num ensaio com OSRM 5.27.1 obtiveram-se 14 519 m e 913 s. As estimativas foram 188,02 MZN, 339,38 MZN e 466,71 MZN. Os valores podem mudar com novos dados rodoviários.

@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NODI — Fundações",
-    "version": "0.1.0"
+    "title": "NODI — Identidade e planeamento",
+    "version": "0.2.0"
   },
   "servers": [
     {
@@ -306,6 +306,317 @@
           }
         }
       }
+    },
+    "/places/autocomplete": {
+      "get": {
+        "summary": "Pesquisar locais na área piloto",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Search"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 100
+            }
+          }
+        ]
+      }
+    },
+    "/categories": {
+      "get": {
+        "summary": "Listar categorias activas",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Categories"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routes/preview": {
+      "post": {
+        "summary": "Obter o percurso por estrada",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Fora da cobertura, sem percurso ou sem tarifa aplicável"
+          },
+          "502": {
+            "description": "Resposta de rota inválida"
+          },
+          "503": {
+            "description": "OSRM indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Journey"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/quotes": {
+      "post": {
+        "summary": "Calcular estimativas válidas durante cinco minutos",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Estimate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Fora da cobertura, sem percurso ou sem tarifa aplicável"
+          },
+          "502": {
+            "description": "Resposta de rota inválida"
+          },
+          "503": {
+            "description": "OSRM indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Journey"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/favorites": {
+      "get": {
+        "summary": "Listar os meus favoritos",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Favorites"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Guardar ou renomear por coordenadas",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Favorite"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Fora da cobertura, sem percurso ou sem tarifa aplicável"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveFavorite"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/favorites/{id}": {
+      "patch": {
+        "summary": "Renomear um favorito",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Favorite"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Favorito inexistente nesta conta"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rename"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Remover um favorito",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "204": {
+            "description": "Sem conteúdo"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -436,6 +747,279 @@
             }
           }
         }
+      },
+      "Point": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      },
+      "Place": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          }
+        },
+        "required": [
+          "label",
+          "point"
+        ]
+      },
+      "Search": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            }
+          },
+          "limited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "limited"
+        ]
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "Categories": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SaveFavorite": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          }
+        },
+        "required": [
+          "label",
+          "point"
+        ]
+      },
+      "Favorite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "point": {
+            "$ref": "#/components/schemas/Point"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "point"
+        ]
+      },
+      "Favorites": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Favorite"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Rename": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "Journey": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Point"
+          }
+        },
+        "required": [
+          "origin",
+          "destination"
+        ]
+      },
+      "Step": {
+        "type": "object",
+        "properties": {
+          "maneuver": {
+            "type": "string"
+          },
+          "modifier": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "meters": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "maneuver",
+          "modifier",
+          "street",
+          "meters"
+        ]
+      },
+      "Route": {
+        "type": "object",
+        "properties": {
+          "meters": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "geometry": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            }
+          }
+        },
+        "required": [
+          "meters",
+          "seconds",
+          "geometry",
+          "steps"
+        ]
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "totalCents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "name",
+          "totalCents"
+        ]
+      },
+      "Estimate": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Quote"
+            }
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "MZN"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "route",
+          "quotes",
+          "currency",
+          "expiresAt"
+        ]
       }
     },
     "securitySchemes": {
