@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:nodi_shared/nodi_shared.dart';
 import 'estimate.dart';
+import 'booking.dart';
 import 'places.dart';
 import 'route_map.dart';
 
@@ -29,7 +30,38 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && revision == 0) locate();
+      if (mounted) restoreTrip();
+    });
+  }
+
+  Future<void> restoreTrip() async {
+    try {
+      final current = await widget.api('GET', 'trips/current');
+      if (!mounted) return;
+      if (current['trip'] != null) {
+        await showBooking(current['trip'], null);
+        return;
+      }
+    } catch (e) {
+      if (mounted)
+        setState(() {
+          message = explain(e);
+        });
+    }
+    if (mounted && revision == 0) locate();
+  }
+
+  Future<void> showBooking(Json? trip, String? quote) async {
+    await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+            builder: (_) =>
+                Booking(api: widget.api, initial: trip, quote: quote)));
+    if (!mounted) return;
+    expiry?.cancel();
+    setState(() {
+      estimate = null;
+      selected = null;
     });
   }
 
@@ -244,6 +276,10 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Planear viagem'), actions: [
           IconButton(
+              tooltip: 'Viagem actual',
+              onPressed: () => showBooking(null, null),
+              icon: const Icon(Icons.local_taxi_outlined)),
+          IconButton(
               tooltip: 'Usar localização actual',
               onPressed: locating ? null : locate,
               icon: locating
@@ -287,14 +323,20 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
                                   color: Theme.of(context).colorScheme.error))),
                     if (loading)
                       const LinearProgressIndicator()
-                    else if (estimate != null)
+                    else if (estimate != null) ...[
                       EstimatePanel(
                           result: estimate!,
                           selected: selected,
                           onSelect: (id) => setState(() {
                                 selected = id;
-                              }))
-                    else
+                              })),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                          onPressed: selected == null || locating
+                              ? null
+                              : () => showBooking(null, selected),
+                          child: const Text('Pedir viagem')),
+                    ] else
                       FilledButton(
                           onPressed:
                               origin != null && destination != null && !locating

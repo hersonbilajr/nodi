@@ -1,5 +1,12 @@
 # Alterações
 
+## v0.3.0 — Pedidos e emparelhamento
+
+- Pedido por cotação com recuperação de viagem activa após falha de ligação.
+- Disponibilidade de motoristas aprovados, pesquisa Redis GEO e ordenação por tempos do OSRM, avaliação e aceitação.
+- Ofertas de 15 segundos, recusa, expiração, aceitação e registo de eventos na migração V3.
+- Demonstração local com dois motoristas simulados. A Etapa 3 termina na aceitação.
+
 ## v0.2.0 — Mapas e estimativas
 
 - Mapa, partida por GPS ou manual, pesquisa com sugestões locais e favoritos por conta.

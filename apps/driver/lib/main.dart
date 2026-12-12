@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nodi_shared/nodi_shared.dart';
+import 'dispatch.dart';
 
-void main() => runApp(const NodiApp(title: 'NODI · Motorista'));
+void main() => runApp(NodiApp(
+    title: 'NODI · Motorista',
+    driver: true,
+    planner: (api) => DispatchScreen(api: api)));
