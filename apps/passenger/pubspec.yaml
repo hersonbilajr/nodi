@@ -1,10 +1,12 @@
 name: nodi_passenger
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 environment:
   sdk: ">=3.5.0 <4.0.0"
 dependencies:
   flutter: {sdk: flutter}
+  geolocator: 13.0.4
+  maplibre_gl: 0.22.0
   nodi_shared:
     path: ../../packages/nodi_shared
 dev_dependencies:

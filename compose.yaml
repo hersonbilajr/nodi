@@ -20,6 +20,9 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  osrm:
+    build: ./infra/osrm
+    restart: unless-stopped
   backend:
     build: ./backend
     environment:
@@ -27,7 +30,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?run the environment setup}
       SPRING_PROFILES_ACTIVE: local
+      OSRM_URL: ${OSRM_URL:-http://osrm:5000}
+      PHOTON_URL: ${PHOTON_URL:-https://photon.komoot.io}
     depends_on:
+      osrm: {condition: service_started}
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
   gateway:
