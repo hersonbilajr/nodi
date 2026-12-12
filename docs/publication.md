@@ -31,3 +31,30 @@ gh release create v0.1.0 --verify-tag --title "NODI v0.1.0 — Fundações" --no
 ```
 
 Se o repositório vazio já foi criado no site, omitir apenas `gh repo create`. Confirmar que é a conta e o repositório correctos antes do primeiro push. Executar cada merge depois da aprovação das verificações. A configuração usa permissões de administração no repositório e de escrita no GitHub Projects. O script reaproveita o projecto, os milestones e as issues com os mesmos títulos. No GitHub Projects, escolher o layout Board e agrupar pela coluna Etapa para visualizar as sete fases.
+
+## Etapa 2
+
+Sequência equivalente em Git Bash para reproduzir a publicação a partir da Etapa 1, com GitHub CLI autenticado. Usar apenas antes da publicação. Uma tag existente deve ser preservada.
+
+```bash
+git fetch origin --tags
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/etapa-2-mapas
+git merge --ff-only origin/main
+# Aplicar os ficheiros da Etapa 2 nesta branch
+git add .env.example apps/passenger backend compose.yaml packages/nodi_shared/lib/nodi_shared.dart infra/osrm
+git commit -m "feat: plan passenger routes and estimate fares in Maputo and Matola"
+git add README.md CHANGELOG.md docs
+git commit -m "docs: describe stage two setup, contracts and mapping costs"
+git push -u origin feature/etapa-2-mapas
+gh pr create --base develop --head feature/etapa-2-mapas --title "feat: mapas, favoritos e estimativas de viagem" --body "Refs #3, #4, #5"
+gh pr checks feature/etapa-2-mapas --watch && gh pr merge feature/etapa-2-mapas --merge
+gh pr create --base main --head develop --title "chore: release NODI v0.2.0" --body "Closes #3, closes #4, closes #5."
+gh pr checks develop --watch && gh pr merge develop --merge
+git switch main
+git pull --ff-only origin main
+git tag -a v0.2.0 -m "NODI v0.2.0 — Mapas e estimativas"
+git push origin v0.2.0
+gh release create v0.2.0 --verify-tag --title "NODI v0.2.0 — Mapas e estimativas" --notes "Planeamento no mapa, GPS, pesquisa, favoritos, OSRM e três tarifas demonstrativas em MZN."
+```

@@ -1,4 +1,4 @@
-# Modelo aplicado — V1
+# Modelo aplicado — V1 e V2
 ```mermaid
 erDiagram
     USERS ||--|{ USER_ROLES : possui
@@ -29,3 +29,54 @@ erDiagram
     }
 ```
 Um desafio pode preceder o primeiro registo. O utilizador e o papel PASSENGER são criados após a primeira verificação válida.
+
+## Planeamento
+
+```mermaid
+erDiagram
+    USERS ||--o{ FAVORITES : guarda
+    USERS ||--o{ QUOTES : consulta
+    CATEGORIES ||--o{ FARES : possui
+    ZONES ||--o{ FARES : delimita
+    FARES ||--o{ QUOTES : fundamenta
+    FAVORITES {
+        uuid id PK
+        uuid user_id FK
+        varchar label
+        geometry location
+    }
+    CATEGORIES {
+        text code PK
+        text name
+        boolean enabled
+    }
+    ZONES {
+        int id PK
+        geometry boundary
+        int priority
+    }
+    FARES {
+        int id PK
+        text category FK
+        int zone_id FK
+        int base_cents
+        int km_cents
+        int minute_cents
+        int minimum_cents
+        numeric multiplier
+        smallint start_hour
+        smallint end_hour
+    }
+    QUOTES {
+        uuid id PK
+        uuid user_id FK
+        int fare_id FK
+        jsonb fare_snapshot
+        geometry origin
+        geometry destination
+        int distance_m
+        int duration_s
+        bigint total_cents
+        timestamptz expires_at
+    }
+```
