@@ -38,6 +38,7 @@ class Security {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/**","/actuator/health","/error").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/trips/**").hasRole("PASSENGER")
                 .requestMatchers("/api/v1/drivers/**").hasRole("DRIVER")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(s -> s.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
