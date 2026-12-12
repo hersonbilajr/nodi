@@ -9,9 +9,14 @@ final clientProvider = Provider<http.Client>((ref) {
   return client;
 });
 
+typedef NodiApi = Future<Map<String, dynamic>>
+    Function(String method, String path, [Map<String, dynamic>? data]);
+typedef PlannerBuilder = Widget Function(NodiApi api);
+
 class NodiApp extends StatelessWidget {
-  const NodiApp({super.key, required this.title});
+  const NodiApp({super.key, required this.title, this.planner});
   final String title;
+  final PlannerBuilder? planner;
   @override
   Widget build(BuildContext context) => ProviderScope(
           child: MaterialApp(
@@ -20,13 +25,15 @@ class NodiApp extends StatelessWidget {
         darkTheme: ThemeData(
             brightness: Brightness.dark,
             colorSchemeSeed: const Color(0xff07534e)),
-        home: ProfileScreen(title: title),
+        debugShowCheckedModeBanner: false,
+        home: ProfileScreen(title: title, planner: planner),
       ));
 }
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key, required this.title});
+  const ProfileScreen({super.key, required this.title, this.planner});
   final String title;
+  final PlannerBuilder? planner;
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileState();
 }
@@ -38,19 +45,54 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   String? challenge, hint, access, refresh, error;
   bool busy = false;
 
+  Future<void>? refreshing;
+
+  Future<void> rotate() async {
+    final result =
+        await send('POST', 'auth/token/refresh', {'refreshToken': refresh!});
+    access = result['accessToken'];
+    refresh = result['refreshToken'];
+  }
+
   Future<Map<String, dynamic>> api(String method, String path,
-      [Map<String, String>? data]) async {
+      [Map<String, dynamic>? data]) async {
+    final previous = access;
+    try {
+      return await send(method, path, data);
+    } on _SessionExpired {
+      if (access == previous) {
+        refreshing ??= rotate().whenComplete(() => refreshing = null);
+        await refreshing;
+      }
+      return send(method, path, data);
+    }
+  }
+
+  Future<Map<String, dynamic>> send(
+      String method, String path, Map<String, dynamic>? data) async {
     const base = String.fromEnvironment('API_BASE',
         defaultValue: 'http://127.0.0.1:8080/api/v1');
     final request = http.Request(method, Uri.parse('$base/$path'));
     request.headers['Content-Type'] = 'application/json';
-    if (access != null) request.headers['Authorization'] = 'Bearer $access';
+    if (access != null && !path.startsWith('auth/'))
+      request.headers['Authorization'] = 'Bearer $access';
     if (data != null) request.body = jsonEncode(data);
     final response = await ref
         .read(clientProvider)
         .send(request)
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 401 && !path.startsWith('auth/')) {
+      throw _SessionExpired();
+    }
+    if (response.statusCode == 422) {
+      throw StateError(
+          'Escolhe dois pontos distintos junto a uma estrada em Maputo ou Matola.');
+    }
+    if (response.statusCode >= 500) {
+      throw StateError(
+          'Serviço temporariamente indisponível. Tenta novamente.');
+    }
     if (response.statusCode >= 400) {
       throw StateError(response.statusCode == 429
           ? 'Limite atingido. Tenta mais tarde.'
@@ -96,15 +138,19 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
       refresh = result['refreshToken'];
       challenge = hint = null;
       final profile = await api('GET', 'me');
-      if (mounted) name.text = profile['displayName'];
+      if (mounted) {
+        name.text = profile['displayName'];
+        if (widget.planner != null) openPlanner();
+      }
     }
   }
 
+  void openPlanner() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => widget.planner!(api)));
+  }
+
   Future<void> save() async {
-    final rotated =
-        await api('POST', 'auth/token/refresh', {'refreshToken': refresh!});
-    access = rotated['accessToken'];
-    refresh = rotated['refreshToken'];
     final profile = await api('PATCH', 'me', {'displayName': name.text.trim()});
     if (mounted) {
       name.text = profile['displayName'];
@@ -130,6 +176,12 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
               style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 24),
           if (access != null) ...[
+            if (widget.planner != null)
+              FilledButton.icon(
+                  onPressed: busy ? null : openPlanner,
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('Planear viagem')),
+            const SizedBox(height: 12),
             TextField(
                 controller: name,
                 maxLength: 80,
@@ -172,3 +224,5 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
         ])),
       );
 }
+
+class _SessionExpired implements Exception {}
