@@ -1,4 +1,5 @@
 # Instalação e aceitação no Windows
+Para a Etapa 3, consultar o [ensaio com dois motoristas](matching.md) antes de iniciar o Compose.
 Instalar Docker Desktop com Compose v2 e Python 3. Executar na raiz em PowerShell:
 ```powershell
 py -3 infra/setup_env.py

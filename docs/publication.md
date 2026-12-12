@@ -58,3 +58,30 @@ git tag -a v0.2.0 -m "NODI v0.2.0 — Mapas e estimativas"
 git push origin v0.2.0
 gh release create v0.2.0 --verify-tag --title "NODI v0.2.0 — Mapas e estimativas" --notes "Planeamento no mapa, GPS, pesquisa, favoritos, OSRM e três tarifas demonstrativas em MZN."
 ```
+
+## Etapa 3
+
+Comandos equivalentes para publicar a partir da Etapa 2 em Git Bash, com GitHub CLI autenticado. Preservar as tags existentes e executar cada merge apenas com a CI aprovada.
+
+```bash
+git fetch origin --tags
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/etapa-3-matching
+git merge --ff-only origin/main
+# Aplicar a implementação da Etapa 3
+git add .env.example apps/driver apps/passenger backend compose.yaml packages/nodi_shared/lib/nodi_shared.dart infra/demo-drivers.sql
+git commit -m "feat: match idempotent trip requests with available drivers"
+git add README.md CHANGELOG.md docs infra/demo-match.py
+git commit -m "docs: document matching and add a local two-driver demo"
+git push -u origin feature/etapa-3-matching
+gh pr create --base develop --head feature/etapa-3-matching --title "feat: pedidos de viagem e ofertas em cascata" --body "Refs #6, #7"
+gh pr checks feature/etapa-3-matching --watch && gh pr merge feature/etapa-3-matching --merge
+gh pr create --base main --head develop --title "chore: release NODI v0.3.0" --body "Closes #6, closes #7."
+gh pr checks develop --watch && gh pr merge develop --merge
+git switch main
+git pull --ff-only origin main
+git tag -a v0.3.0 -m "NODI v0.3.0 — Pedidos e emparelhamento"
+git push origin v0.3.0
+gh release create v0.3.0 --verify-tag --title "NODI v0.3.0 — Pedidos e emparelhamento" --notes "Pedidos idempotentes, Redis GEO, ETA por estrada e ofertas em cascata de 15 segundos."
+```

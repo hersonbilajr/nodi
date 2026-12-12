@@ -1,7 +1,7 @@
 # NODI
 ![CI](https://github.com/hersonbilajr/nodi/actions/workflows/ci.yml/badge.svg)
 
-Plataforma de transporte a pedido para Maputo e Matola. Na Etapa 2, o passageiro escolhe partida e destino, guarda favoritos, vê a rota e compara três tarifas de teste em MZN. O pedido ao motorista fica para a Etapa 3. A aplicação permite entrar com telefone e OTP de desenvolvimento, editar o perfil e terminar a sessão. Cada utilizador começa como passageiro. A app do motorista usa o mesmo registo de identidade.
+Plataforma de transporte a pedido para Maputo e Matola. Na Etapa 3, o passageiro escolhe partida e destino, guarda favoritos, vê a rota e compara três tarifas de teste em MZN. A app permite pedir viagem e consultar a aceitação. Motoristas aprovados podem ficar online, aceitar ou recusar ofertas. A aplicação permite entrar com telefone e OTP de desenvolvimento, editar o perfil e terminar a sessão. Cada utilizador começa como passageiro. A app do motorista usa o mesmo registo de identidade.
 
 ![Entrada no painel administrativo](docs/screenshots/admin.png)
 
@@ -26,8 +26,9 @@ flowchart TD
     Passenger --> Tiles[OpenFreeMap]
     Backend --> OSRM[OSRM local]
     Backend --> Photon[Photon]
+    Backend --> Redis[(Redis GEO)]
     Backend --> DB[(PostgreSQL e PostGIS)]
 ```
-O Compose arranca também Redis para a próxima etapa que usar pesquisa geográfica. A API desta versão é REST.
+A API desta versão é REST. [Experimentar um pedido com dois motoristas sem emulador](docs/matching.md).
 
 [Mapas, dados e custos](docs/maps.md) · [Instalação e testes](docs/installation.md) · [Arquitectura](docs/architecture.md) · [ERD](docs/erd.md) · [OpenAPI](docs/api/openapi.yaml) · [Publicação](docs/publication.md)

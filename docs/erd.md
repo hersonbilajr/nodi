@@ -1,4 +1,4 @@
-# Modelo aplicado — V1 e V2
+# Modelo aplicado — V1 a V3
 ```mermaid
 erDiagram
     USERS ||--|{ USER_ROLES : possui
@@ -78,5 +78,51 @@ erDiagram
         int duration_s
         bigint total_cents
         timestamptz expires_at
+    }
+```
+
+## Pedidos e ofertas
+
+```mermaid
+erDiagram
+    USERS ||--o| DRIVERS : habilita
+    CATEGORIES ||--o{ DRIVERS : classifica
+    USERS ||--o{ TRIPS : pede
+    QUOTES ||--o| TRIPS : origina
+    DRIVERS o|--o{ TRIPS : aceita
+    TRIPS ||--|{ TRIP_EVENTS : regista
+    TRIPS ||--o{ TRIP_OFFERS : gera
+    DRIVERS ||--o{ TRIP_OFFERS : recebe
+    DRIVERS {
+        uuid user_id PK,FK
+        text category FK
+        boolean approved
+        numeric rating
+        int offered
+        int accepted
+    }
+    TRIPS {
+        uuid id PK
+        uuid passenger_id FK
+        uuid driver_id FK
+        uuid quote_id UK,FK
+        uuid request_key
+        text status
+        timestamptz created_at
+    }
+    TRIP_OFFERS {
+        uuid id PK
+        uuid trip_id FK
+        uuid driver_id FK
+        int eta_seconds
+        text status
+        timestamptz expires_at
+    }
+    TRIP_EVENTS {
+        bigint id PK
+        uuid trip_id FK
+        text status
+        text reason
+        timestamptz created_at
     }
 ```
