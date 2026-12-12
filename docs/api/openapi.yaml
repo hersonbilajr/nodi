@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NODI — Identidade e planeamento",
-    "version": "0.2.0"
+    "title": "NODI — Identidade, planeamento e viagens",
+    "version": "0.3.0"
   },
   "servers": [
     {
@@ -617,6 +617,312 @@
           }
         ]
       }
+    },
+    "/trips": {
+      "post": {
+        "summary": "Criar ou recuperar um pedido pela mesma requestKey e quoteId",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trip"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com viagem existente, cotação inválida ou oferta indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trips/current": {
+      "get": {
+        "summary": "Recuperar a minha viagem activa",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentTrip"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trips/{id}": {
+      "get": {
+        "summary": "Consultar o meu pedido",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trip"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente para esta conta"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/drivers/me/location": {
+      "put": {
+        "summary": "Entrar online ou renovar a posição",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "204": {
+            "description": "Sem conteúdo"
+          },
+          "422": {
+            "description": "Posição desactualizada ou no futuro"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverPosition"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Ficar offline e recusar a oferta pendente",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "204": {
+            "description": "Sem conteúdo"
+          }
+        }
+      }
+    },
+    "/drivers/me/dispatch": {
+      "get": {
+        "summary": "Consultar disponibilidade, oferta e viagem",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispatch"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drivers/me/offers/{id}/accept": {
+      "post": {
+        "summary": "Aceitar a oferta antes da expiração",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com viagem existente, cotação inválida ou oferta indisponível"
+          },
+          "404": {
+            "description": "Recurso inexistente para esta conta"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/drivers/me/offers/{id}/decline": {
+      "post": {
+        "summary": "Recusar e passar ao próximo motorista",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Papel ou aprovação em falta"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com viagem existente, cotação inválida ou oferta indisponível"
+          },
+          "404": {
+            "description": "Recurso inexistente para esta conta"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1019,6 +1325,210 @@
           "quotes",
           "currency",
           "expiresAt"
+        ]
+      },
+      "TripRequest": {
+        "type": "object",
+        "properties": {
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestKey": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "quoteId",
+          "requestKey"
+        ]
+      },
+      "DriverPosition": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -26.08,
+            "maximum": -25.72
+          },
+          "lon": {
+            "type": "number",
+            "minimum": 32.32,
+            "maximum": 32.77
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "observedAt"
+        ]
+      },
+      "Trip": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "SEARCHING",
+              "ACCEPTED",
+              "CANCELLED"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "totalCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "driverName": {
+            "type": "string",
+            "nullable": true
+          },
+          "etaSeconds": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "quoteId",
+          "status",
+          "category",
+          "totalCents",
+          "driverName",
+          "etaSeconds"
+        ]
+      },
+      "CurrentTrip": {
+        "type": "object",
+        "properties": {
+          "trip": {
+            "$ref": "#/components/schemas/Trip"
+          }
+        },
+        "description": "Objecto vazio se não existir viagem activa."
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "etaSeconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalCents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "meters": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pickupLat": {
+            "type": "number"
+          },
+          "pickupLon": {
+            "type": "number"
+          },
+          "destinationLat": {
+            "type": "number"
+          },
+          "destinationLon": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "expiresAt",
+          "etaSeconds",
+          "totalCents",
+          "meters",
+          "pickupLat",
+          "pickupLon",
+          "destinationLat",
+          "destinationLon"
+        ]
+      },
+      "Dispatch": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "offer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Offer"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "trip": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Trip"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "category",
+          "online",
+          "offer",
+          "trip"
+        ]
+      },
+      "Decision": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACCEPTED",
+              "DECLINED"
+            ]
+          }
+        },
+        "required": [
+          "status"
         ]
       }
     },

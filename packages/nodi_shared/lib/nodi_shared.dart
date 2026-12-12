@@ -14,9 +14,11 @@ typedef NodiApi = Future<Map<String, dynamic>>
 typedef PlannerBuilder = Widget Function(NodiApi api);
 
 class NodiApp extends StatelessWidget {
-  const NodiApp({super.key, required this.title, this.planner});
+  const NodiApp(
+      {super.key, required this.title, this.planner, this.driver = false});
   final String title;
   final PlannerBuilder? planner;
+  final bool driver;
   @override
   Widget build(BuildContext context) => ProviderScope(
           child: MaterialApp(
@@ -26,14 +28,16 @@ class NodiApp extends StatelessWidget {
             brightness: Brightness.dark,
             colorSchemeSeed: const Color(0xff07534e)),
         debugShowCheckedModeBanner: false,
-        home: ProfileScreen(title: title, planner: planner),
+        home: ProfileScreen(title: title, planner: planner, driver: driver),
       ));
 }
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key, required this.title, this.planner});
+  const ProfileScreen(
+      {super.key, required this.title, this.planner, this.driver = false});
   final String title;
   final PlannerBuilder? planner;
+  final bool driver;
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileState();
 }
@@ -84,6 +88,17 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
         .timeout(const Duration(seconds: 15));
     if (response.statusCode == 401 && !path.startsWith('auth/')) {
       throw _SessionExpired();
+    }
+    if (response.statusCode == 409) {
+      throw StateError('O pedido já não está disponível. Actualiza os dados.');
+    }
+    if (response.statusCode == 403 && path.startsWith('drivers/')) {
+      throw StateError(
+          'A conta precisa de aprovação como motorista. Volta a entrar após a aprovação.');
+    }
+    if (response.statusCode == 422 && path.contains('/location')) {
+      throw StateError(
+          'Confirma o relógio e a localização em Maputo ou Matola.');
     }
     if (response.statusCode == 422) {
       throw StateError(
@@ -180,7 +195,8 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
               FilledButton.icon(
                   onPressed: busy ? null : openPlanner,
                   icon: const Icon(Icons.map_outlined),
-                  label: const Text('Planear viagem')),
+                  label: Text(
+                      widget.driver ? 'Disponibilidade' : 'Planear viagem')),
             const SizedBox(height: 12),
             TextField(
                 controller: name,
