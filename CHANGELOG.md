@@ -1,5 +1,12 @@
 # Alterações
 
+## v0.4.0 — Viagens em tempo real
+
+- Estados até à conclusão, localização com ETA, mapa partilhado pelas apps e comandos idempotentes.
+- Notificações STOMP por conta, Redis Pub/Sub, recuperação por cursor e fila de sessão.
+- Chat, abertura do telefone, partilha revogável e SOS de demonstração com confirmação no painel.
+- Taxa ilustrativa de cancelamento sem débito. Pagamentos previstos na Etapa 5.
+
 ## v0.3.0 — Pedidos e emparelhamento
 
 - Pedido por cotação com recuperação de viagem activa após falha de ligação.
