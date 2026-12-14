@@ -5,8 +5,10 @@ import 'places.dart';
 import 'estimate.dart';
 
 class Booking extends StatefulWidget {
-  const Booking({super.key, required this.api, this.initial, this.quote});
+  const Booking(
+      {super.key, required this.api, this.initial, this.quote, this.live});
   final NodiApi api;
+  final LiveClient? live;
   final Json? initial;
   final String? quote;
   @override
@@ -61,7 +63,7 @@ class _BookingState extends State<Booking> {
         setState(() {
           busy = false;
         });
-        if (trip?['status'] == 'SEARCHING')
+        if (widget.live == null && trip?['status'] == 'SEARCHING')
           timer = Timer(Duration(seconds: error == null ? 2 : 5), refresh);
       }
     }
@@ -69,6 +71,18 @@ class _BookingState extends State<Booking> {
 
   @override
   Widget build(BuildContext context) {
+    if (trip != null && widget.live != null) {
+      return Scaffold(
+          appBar: AppBar(title: const Text('A minha viagem')),
+          body: SafeArea(
+              child: ListView(padding: const EdgeInsets.all(16), children: [
+            TripPanel(
+                live: widget.live!,
+                trip: trip!,
+                driver: false,
+                onExit: () => Navigator.pop(context))
+          ])));
+    }
     final accepted = trip?['status'] == 'ACCEPTED';
     final title = switch (trip?['status']) {
       'ACCEPTED' => 'Viagem aceite',

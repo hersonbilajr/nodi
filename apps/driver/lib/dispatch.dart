@@ -7,7 +7,9 @@ import 'package:nodi_shared/nodi_shared.dart';
 typedef Json = Map<String, dynamic>;
 
 class DispatchScreen extends StatefulWidget {
-  const DispatchScreen({super.key, required this.api, this.positions});
+  const DispatchScreen(
+      {super.key, required this.api, this.positions, this.live});
+  final LiveClient? live;
   final Future<Stream<Position>> Function()? positions;
   final NodiApi api;
   @override
@@ -19,6 +21,7 @@ class _DispatchState extends State<DispatchScreen> {
   StreamSubscription<Position>? gps;
   Timer? clock;
   Future<void>? sending;
+  bool ended = false;
   bool online = false, busy = false, polling = false;
   String? error, gpsError;
   int revision = 0;
@@ -27,16 +30,19 @@ class _DispatchState extends State<DispatchScreen> {
   @override
   void initState() {
     super.initState();
+    widget.live?.addListener(wake);
     load();
     clock = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted || !online) return;
-      if (t.tick.isEven && !busy) load();
+      if (!mounted || !online || state?['trip'] != null) return;
+      if (t.tick % (widget.live?.connected == true ? 6 : 2) == 0 && !busy)
+        load();
       if (state?['offer'] != null) setState(() {});
     });
   }
 
   @override
   void dispose() {
+    widget.live?.removeListener(wake);
     clock?.cancel();
     if (online) unawaited(disconnect());
     super.dispose();
@@ -44,6 +50,21 @@ class _DispatchState extends State<DispatchScreen> {
 
   String explain(Object e) =>
       e is StateError ? e.message : 'Sem ligação. A tentar novamente.';
+
+  void wake() {
+    if (mounted && !busy && online && state?['trip'] == null) load();
+  }
+
+  Future<void> finish() async {
+    await disconnect();
+    if (mounted) {
+      setState(() {
+        ended = false;
+        state = null;
+      });
+      await load();
+    }
+  }
 
   Future<void> load() async {
     if (polling) return;
@@ -56,7 +77,8 @@ class _DispatchState extends State<DispatchScreen> {
         state = next;
         error = null;
       });
-      if (next['trip'] != null && online) await disconnect();
+      if (next['trip'] != null && widget.live != null && !online)
+        await toggle();
     } catch (e) {
       if (mounted && key == revision)
         setState(() {
@@ -69,7 +91,11 @@ class _DispatchState extends State<DispatchScreen> {
 
   Future<void> send(Position p) async {
     try {
-      await widget.api('PUT', 'drivers/me/location', {
+      final trip = state?['trip'];
+      final endpoint = trip == null
+          ? 'drivers/me/location'
+          : "drivers/me/trips/${trip['id']}/location";
+      await widget.api('PUT', endpoint, {
         'lat': p.latitude,
         'lon': p.longitude,
         'observedAt': p.timestamp.toUtc().toIso8601String()
@@ -212,7 +238,21 @@ class _DispatchState extends State<DispatchScreen> {
         appBar: AppBar(title: const Text('Disponibilidade')),
         body: SafeArea(
             child: ListView(padding: const EdgeInsets.all(20), children: [
-          if (trip != null) ...[
+          if (trip != null && widget.live != null) ...[
+            if (!online && !ended)
+              OutlinedButton(
+                  onPressed: busy ? null : toggle,
+                  child: const Text('Activar localização')),
+            TripPanel(
+                live: widget.live!,
+                trip: trip,
+                driver: true,
+                onEnded: () {
+                  ended = true;
+                  unawaited(disconnect());
+                },
+                onExit: finish),
+          ] else if (trip != null) ...[
             const ListTile(
                 leading: Icon(Icons.check_circle),
                 title: Text('Viagem aceite')),

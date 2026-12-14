@@ -4,5 +4,5 @@ import 'planner.dart';
 
 void main() => runApp(NodiApp(
       title: 'NODI · Passageiro',
-      planner: (api) => Planner(api: api),
+      planner: (api, live) => Planner(api: api, live: live),
     ));

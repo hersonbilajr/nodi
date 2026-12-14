@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'live.dart';
+export 'live.dart';
+export 'trip_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -11,7 +14,7 @@ final clientProvider = Provider<http.Client>((ref) {
 
 typedef NodiApi = Future<Map<String, dynamic>>
     Function(String method, String path, [Map<String, dynamic>? data]);
-typedef PlannerBuilder = Widget Function(NodiApi api);
+typedef PlannerBuilder = Widget Function(NodiApi api, LiveClient live);
 
 class NodiApp extends StatelessWidget {
   const NodiApp(
@@ -49,6 +52,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   String? challenge, hint, access, refresh, error;
   bool busy = false;
 
+  LiveClient? live;
   Future<void>? refreshing;
 
   Future<void> rotate() async {
@@ -104,6 +108,8 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
       throw StateError(
           'Escolhe dois pontos distintos junto a uma estrada em Maputo ou Matola.');
     }
+    if (response.statusCode >= 500 && path.startsWith("live/"))
+      throw http.ClientException("Retry");
     if (response.statusCode >= 500) {
       throw StateError(
           'Serviço temporariamente indisponível. Tenta novamente.');
@@ -139,6 +145,8 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   Future<void> submit() async {
     if (access != null) {
       await api('POST', 'auth/logout', {'refreshToken': refresh!});
+      live?.dispose();
+      live = null;
       access = refresh = challenge = hint = null;
       code.clear();
     } else if (challenge == null) {
@@ -161,8 +169,9 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
   }
 
   void openPlanner() {
+    live ??= LiveClient(api, () => access)..connect();
     Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => widget.planner!(api)));
+        .push(MaterialPageRoute(builder: (_) => widget.planner!(api, live!)));
   }
 
   Future<void> save() async {
@@ -176,6 +185,7 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
 
   @override
   void dispose() {
+    live?.dispose();
     phone.dispose();
     code.dispose();
     name.dispose();

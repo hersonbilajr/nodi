@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Alerts from './SosAlerts.vue'
 import {ref} from 'vue'
 import {useSession} from './session'
 const session=useSession()
@@ -38,5 +39,6 @@ async function submit(){
         <button :disabled="busy">{{ session.name?'Terminar sessão':session.challenge?'Verificar código':'Pedir código' }}</button>
       </form>
     </section>
+    <Alerts v-if="session.name" />
   </main>
 </template>

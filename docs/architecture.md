@@ -42,3 +42,26 @@ sequenceDiagram
 ```
 
 [Regras, parâmetros e critérios de aceitação](matching.md)
+
+## Etapa 4 · Eventos e estado
+
+Os comandos entram pela API autenticada. Uma transacção bloqueia a viagem, identifica o participante e valida o estado anterior. A alteração e o evento são gravados na mesma transacção. O PostgreSQL cria uma notificação por destinatário na tabela live_outbox. O processo Relay publica pequenos avisos em Redis Pub/Sub e cada instância entrega-os à fila STOMP privada do utilizador. As apps recuperam o conteúdo persistido por cursor. O painel de SOS usa a API administrativa.
+
+```mermaid
+stateDiagram-v2
+    [*] --> REQUESTED
+    REQUESTED --> SEARCHING
+    SEARCHING --> ACCEPTED
+    SEARCHING --> CANCELLED
+    ACCEPTED --> DRIVER_ARRIVING
+    ACCEPTED --> CANCELLED
+    DRIVER_ARRIVING --> ARRIVED
+    DRIVER_ARRIVING --> CANCELLED
+    ARRIVED --> IN_PROGRESS
+    ARRIVED --> CANCELLED
+    IN_PROGRESS --> COMPLETED
+    COMPLETED --> [*]
+    CANCELLED --> [*]
+```
+
+O passageiro pode cancelar durante a pesquisa. Após a aceitação, ambos podem cancelar até ao início da corrida. Apenas o motorista atribuído pode avançar para os estados de deslocação e conclusão. Ao terminar, a transacção apaga a partilha e os índices de unicidade permitem reservar outra viagem. [Fluxo de teste e eventos WebSocket](live.md).

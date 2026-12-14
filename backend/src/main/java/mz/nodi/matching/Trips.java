@@ -78,7 +78,7 @@ class Trips {
 
     @GetMapping("/trips/current")
     Map<String,Snapshot> current(@AuthenticationPrincipal Jwt jwt) {
-        return db.sql("SELECT id FROM trips WHERE passenger_id=? AND status<>'CANCELLED'")
+        return db.sql("SELECT id FROM trips WHERE passenger_id=? AND status NOT IN ('CANCELLED','COMPLETED')")
             .param(user(jwt)).query(UUID.class).optional().map(id->Map.of("trip",view(id))).orElse(Map.of());
     }
 
@@ -122,7 +122,7 @@ class Trips {
             """).param(driver).query((r,i)->new Offer(r.getObject(1,UUID.class),r.getTimestamp(2).toInstant(),
                 r.getInt(3),r.getLong(4),r.getInt(5),r.getDouble(6),r.getDouble(7),r.getDouble(8),r.getDouble(9)))
             .optional().orElse(null) : null;
-        var active=db.sql("SELECT id FROM trips WHERE driver_id=? AND status='ACCEPTED'")
+        var active=db.sql("SELECT id FROM trips WHERE driver_id=? AND status NOT IN ('CANCELLED','COMPLETED')")
             .param(driver).query(UUID.class).optional().map(this::view).orElse(null);
         return new DriverState(category,online,offer,active);
     }
@@ -146,6 +146,7 @@ class Trips {
         if (accept) {
             if (db.sql("UPDATE trips SET driver_id=?,status='ACCEPTED' WHERE id=? AND status='SEARCHING'")
                 .params(driver,trip).update()!=1) throw error(CONFLICT);
+            geo.remove(category,driver);
             db.sql("UPDATE drivers SET accepted=accepted+1 WHERE user_id=?").param(driver).update();
             db.sql("INSERT INTO trip_events(trip_id,status) VALUES (?,'ACCEPTED')").param(trip).update();
         }

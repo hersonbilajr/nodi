@@ -10,7 +10,8 @@ import 'route_map.dart';
 
 class Planner extends StatefulWidget {
   final NodiApi api;
-  const Planner({super.key, required this.api});
+  final LiveClient? live;
+  const Planner({super.key, required this.api, this.live});
   @override
   State<Planner> createState() => _PlannerState();
 }
@@ -55,8 +56,11 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
     await Navigator.push<void>(
         context,
         MaterialPageRoute(
-            builder: (_) =>
-                Booking(api: widget.api, initial: trip, quote: quote)));
+            builder: (_) => Booking(
+                api: widget.api,
+                live: widget.live,
+                initial: trip,
+                quote: quote)));
     if (!mounted) return;
     expiry?.cancel();
     setState(() {
