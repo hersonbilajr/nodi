@@ -5,4 +5,4 @@ import 'dispatch.dart';
 void main() => runApp(NodiApp(
     title: 'NODI · Motorista',
     driver: true,
-    planner: (api) => DispatchScreen(api: api)));
+    planner: (api, live) => DispatchScreen(api: api, live: live)));

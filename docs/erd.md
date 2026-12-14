@@ -1,4 +1,4 @@
-# Modelo aplicado — V1 a V3
+# Modelo aplicado — V1 a V4
 ```mermaid
 erDiagram
     USERS ||--|{ USER_ROLES : possui
@@ -124,5 +124,49 @@ erDiagram
         text status
         text reason
         timestamptz created_at
+    }
+```
+
+## Tempo real
+
+A migração V4 acrescenta cancellation_cents a fares e trips. As tarifas novas ficam incluídas no instantâneo da cotação. A taxa de uma cotação anterior à V4 é zero. A combinação trip_id, actor e nonce é única para comandos.
+
+```mermaid
+erDiagram
+    TRIPS ||--o| TRIP_SHARES : permite
+    TRIPS ||--|{ TRIP_EVENTS : ordena
+    USERS o|--o{ TRIP_EVENTS : origina
+    TRIP_EVENTS ||--o| SOS_EVENTS : sinaliza
+    USERS o|--o{ SOS_EVENTS : confirma
+    TRIP_EVENTS {
+        bigint id PK
+        uuid trip_id FK
+        uuid actor FK
+        uuid nonce
+        text kind
+        text status
+        text reason
+        varchar message
+        double lat
+        double lon
+        timestamptz observed_at
+        int eta_seconds
+        timestamptz created_at
+    }
+    SOS_EVENTS {
+        bigint event_id PK,FK
+        uuid acknowledged_by FK
+        timestamptz acknowledged_at
+    }
+    TRIP_SHARES {
+        uuid trip_id PK,FK
+        text token_hash UK
+        timestamptz expires_at
+    }
+    LIVE_OUTBOX {
+        bigint id PK
+        uuid recipient
+        uuid trip_id
+        text kind
     }
 ```

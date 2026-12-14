@@ -1,4 +1,6 @@
 # Instalação e aceitação no Windows
+Para a Etapa 4, começar pelo [ensaio de viagem completa](live.md). O guia indica como testar no Windows sem emuladores e com as duas apps.
+
 Para a Etapa 3, consultar o [ensaio com dois motoristas](matching.md) antes de iniciar o Compose.
 Instalar Docker Desktop com Compose v2 e Python 3. Executar na raiz em PowerShell:
 ```powershell

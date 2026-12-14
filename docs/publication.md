@@ -85,3 +85,30 @@ git tag -a v0.3.0 -m "NODI v0.3.0 — Pedidos e emparelhamento"
 git push origin v0.3.0
 gh release create v0.3.0 --verify-tag --title "NODI v0.3.0 — Pedidos e emparelhamento" --notes "Pedidos idempotentes, Redis GEO, ETA por estrada e ofertas em cascata de 15 segundos."
 ```
+
+## Etapa 4
+
+Sequência equivalente em Git Bash para publicar a partir da Etapa 3 com GitHub CLI autenticado. Preservar as tags já publicadas. Aguardar cada conjunto de verificações antes da integração.
+
+```bash
+git fetch origin --tags
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/etapa-4-tempo-real
+git merge --ff-only origin/main
+# Aplicar a implementação da Etapa 4
+git add admin/src apps/driver apps/passenger backend packages/nodi_shared infra/demo-live.py infra/demo-drivers.sql infra/nginx.conf
+git commit -m "feat: implement real-time trips, chat, sharing and SOS"
+git add README.md CHANGELOG.md docs
+git commit -m "docs: document live trip events, recovery and acceptance tests"
+git push -u origin feature/etapa-4-tempo-real
+gh pr create --base develop --head feature/etapa-4-tempo-real --title "feat: acompanhamento em tempo real e comunicação na viagem" --body "Refs #8, #9, #10, #11"
+gh pr checks feature/etapa-4-tempo-real --watch && gh pr merge feature/etapa-4-tempo-real --merge
+gh pr create --base main --head develop --title "chore: release NODI v0.4.0" --body "Closes #8, closes #9, closes #10, closes #11."
+gh pr checks develop --watch && gh pr merge develop --merge
+git switch main
+git pull --ff-only origin main
+git tag -a v0.4.0 -m "NODI v0.4.0 — Viagens em tempo real"
+git push origin v0.4.0
+gh release create v0.4.0 --verify-tag --title "NODI v0.4.0 — Viagens em tempo real" --notes "Estados, acompanhamento, chat, partilha revogável e alertas de demonstração."
+```

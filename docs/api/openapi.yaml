@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NODI — Identidade, planeamento e viagens",
-    "version": "0.3.0"
+    "title": "NODI — Viagens em tempo real",
+    "version": "0.4.0"
   },
   "servers": [
     {
@@ -923,6 +923,362 @@
           }
         ]
       }
+    },
+    "/live/{id}": {
+      "get": {
+        "summary": "Estado e até 100 eventos após o cursor",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Sem autorização"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveState"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/live/{id}/commands": {
+      "post": {
+        "summary": "Enviar uma acção idempotente de viagem",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Sem autorização"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, taxa ou chave em conflito"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/live/{id}/share": {
+      "post": {
+        "summary": "Gerar uma partilha e invalidar a anterior",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Sem autorização"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareToken"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, taxa ou chave em conflito"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Revogar a partilha",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Sem autorização"
+          },
+          "204": {
+            "description": "Sem conteúdo"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/shared": {
+      "post": {
+        "summary": "Consultar uma partilha por token",
+        "security": [],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedView"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareToken"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drivers/me/trips/{id}/location": {
+      "put": {
+        "summary": "Actualizar a posição do motorista atribuído",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Sem autorização"
+          },
+          "204": {
+            "description": "Sem conteúdo"
+          },
+          "422": {
+            "description": "Posição antiga ou no futuro"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverPosition"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/sos": {
+      "get": {
+        "summary": "Consultar os 100 alertas pendentes mais recentes",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Sem autorização"
+          },
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SosList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/sos/{event}/ack": {
+      "post": {
+        "summary": "Confirmar a recepção do alerta",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "404": {
+            "description": "Recurso indisponível"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Sem autorização"
+          },
+          "204": {
+            "description": "Sem conteúdo"
+          },
+          "409": {
+            "description": "Estado, taxa ou chave em conflito"
+          }
+        },
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1385,6 +1741,10 @@
               "REQUESTED",
               "SEARCHING",
               "ACCEPTED",
+              "DRIVER_ARRIVING",
+              "ARRIVED",
+              "IN_PROGRESS",
+              "COMPLETED",
               "CANCELLED"
             ]
           },
@@ -1529,6 +1889,334 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "LiveEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "SEARCHING",
+              "ACCEPTED",
+              "DRIVER_ARRIVING",
+              "ARRIVED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "reason",
+          "mine",
+          "message",
+          "at"
+        ]
+      },
+      "LastPosition": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "etaSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "observedAt",
+          "etaSeconds"
+        ]
+      },
+      "LiveState": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "SEARCHING",
+              "ACCEPTED",
+              "DRIVER_ARRIVING",
+              "ARRIVED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "cancellationCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cancellationQuoteCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverName": {
+            "type": "string",
+            "nullable": true
+          },
+          "pickupLat": {
+            "type": "number"
+          },
+          "pickupLon": {
+            "type": "number"
+          },
+          "destinationLat": {
+            "type": "number"
+          },
+          "destinationLon": {
+            "type": "number"
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LastPosition"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiveEvent"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "cancellationCents",
+          "cancellationQuoteCents",
+          "phone",
+          "driverName",
+          "pickupLat",
+          "pickupLon",
+          "destinationLat",
+          "destinationLon",
+          "location",
+          "events"
+        ]
+      },
+      "Command": {
+        "type": "object",
+        "properties": {
+          "nonce": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "DRIVER_ARRIVING",
+              "ARRIVED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED",
+              "CHAT",
+              "SOS"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Obrigatória apenas em CHAT"
+          },
+          "expectedFee": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Taxa em centavos confirmada para cancelamento"
+          }
+        },
+        "required": [
+          "nonce",
+          "action"
+        ]
+      },
+      "CommandResult": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "SEARCHING",
+              "ACCEPTED",
+              "DRIVER_ARRIVING",
+              "ARRIVED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "cancellationCents": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "eventId",
+          "status",
+          "cancellationCents"
+        ]
+      },
+      "ShareToken": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "SharedView": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "SEARCHING",
+              "ACCEPTED",
+              "DRIVER_ARRIVING",
+              "ARRIVED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LastPosition"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "location"
+        ]
+      },
+      "SosItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trip": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reported": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number",
+            "nullable": true
+          },
+          "lon": {
+            "type": "number",
+            "nullable": true
+          },
+          "observed": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "trip",
+          "reported",
+          "name",
+          "phone",
+          "lat",
+          "lon",
+          "observed"
+        ]
+      },
+      "SosList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SosItem"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       }
     },
