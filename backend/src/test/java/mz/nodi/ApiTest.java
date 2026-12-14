@@ -22,6 +22,7 @@ abstract class ApiTest {
     static PostgreSQLContainer<?> postgres;
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry props) {
+        props.add("nodi.relay",()->false);
         // A dedicated disposable PostgreSQL/PostGIS instance can also run the suite locally.
         if (System.getenv("NODI_TEST_DB") == null) {
             postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgis/postgis:16-3.4")

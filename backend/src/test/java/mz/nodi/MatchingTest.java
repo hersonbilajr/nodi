@@ -153,4 +153,81 @@ class MatchingTest extends ApiTest {
         dispatch.dispatch();
         assertEquals("CANCELLED",book().get("status").asText());
     }
+
+    private String pair(Account driver) throws Exception {
+        ping(driver,32.55);
+        String id=book().get("id").asText();
+        dispatch.dispatch();
+        call(driver,post(reply(offer(driver),"accept")),null,200);
+        return "/api/v1/live/"+id;
+    }
+
+    private JsonNode act(Account account,String path,String command,int expected) throws Exception {
+        return call(account,post(path+"/commands"),Map.of("nonce",UUID.randomUUID(),"action",command),expected);
+    }
+
+    @Test void stateSequenceAndReplay() throws Exception {
+        var driver=login("STANDARD");
+        String path=pair(driver);
+        call(login(null),get(path),null,404);
+        act(rider,path,"DRIVER_ARRIVING",403);
+        act(driver,path,"IN_PROGRESS",409);
+        long cursor=act(driver,path,"DRIVER_ARRIVING",200).get("eventId").asLong();
+        act(driver,path,"ARRIVED",200);
+        act(driver,path,"IN_PROGRESS",200);
+        act(rider,path,"CANCELLED",409);
+        act(driver,path,"COMPLETED",200);
+        var result=call(rider,get(path+"?after="+cursor),null,200);
+        assertTrue(result.get("phone").isNull());
+        List<String> statuses=new ArrayList<>();
+        result.get("events").forEach(e->statuses.add(e.get("status").asText()));
+        assertEquals(List.of("ARRIVED","IN_PROGRESS","COMPLETED"),statuses);
+        assertTrue(call(rider,get(trips+"/current"),null,200).isEmpty());
+        act(driver,path,"ARRIVED",409);
+    }
+
+    @Test void cancellationIsIdempotent() throws Exception {
+        var driver=login("STANDARD");
+        var path=pair(driver);
+        act(driver,path,"DRIVER_ARRIVING",200);
+        call(rider,post(path+"/commands"),Map.of("nonce",UUID.randomUUID(),"action","CANCELLED","expectedFee",0),409);
+        var data=Map.of("nonce",UUID.randomUUID(),"action","CANCELLED","expectedFee",2000);
+        var one=call(rider,post(path+"/commands"),data,200);
+        assertEquals(2000,one.get("cancellationCents").asInt());
+        assertEquals(one,call(rider,post(path+"/commands"),data,200));
+        act(rider,path,"CANCELLED",409);
+        assertEquals(1,db.sql("SELECT count(*) FROM trip_events WHERE actor=? AND status='CANCELLED'")
+            .param(rider.id()).query(Integer.class).single());
+        assertTrue(call(driver,get("/api/v1/drivers/me/dispatch"),null,200).get("trip").isNull());
+    }
+
+    @Test void locationChatShareAndSos() throws Exception {
+        var driver=login("STANDARD");
+        var path=pair(driver);
+        var id=path.substring(path.lastIndexOf('/')+1);
+        String tracking="/api/v1/drivers/me/trips/"+id+"/location";
+        var position=Map.of("lat",-25.96,"lon",32.565,"observedAt",Instant.now());
+        call(driver,put(tracking),position,204);
+        call(driver,put(tracking),position,204);
+        var share=call(rider,post(path+"/share"),null,200);
+        var payload=json.writeValueAsBytes(share);
+        mvc.perform(post("/api/v1/shared").contentType("application/json").content(payload))
+           .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.location.etaSeconds").value(55));
+        call(rider,delete(path+"/share"),null,204);
+        mvc.perform(post("/api/v1/shared").contentType("application/json").content(payload)).andExpect(status().isNotFound());
+        var data=Map.of("nonce",UUID.randomUUID(),"action","CHAT","message","Estou à porta");
+        var chat=call(driver,post(path+"/commands"),data,200);
+        assertEquals(chat,call(driver,post(path+"/commands"),data,200));
+        var result=call(rider,get(path),null,200);
+        assertEquals(5,result.get("events").size());
+        assertEquals("Estou à porta",result.at("/events/4/message").asText());
+        assertFalse(result.get("phone").isNull());
+        var event=act(rider,path,"SOS",200).get("eventId").asLong();
+        call(rider,get("/api/v1/admin/sos"),null,403);
+        db.sql("INSERT INTO user_roles VALUES (?,'ADMIN')").param(driver.id()).update();
+        var admin=new Account(driver.id(),"Bearer "+postJson("auth/otp/verify",answer(request()),200).get("accessToken").asText());
+        assertEquals(event,call(admin,get("/api/v1/admin/sos"),null,200).at("/items/0/id").asLong());
+        call(admin,post("/api/v1/admin/sos/"+event+"/ack"),null,204);
+        assertNotEquals(event,call(admin,get("/api/v1/admin/sos"),null,200).at("/items/0/id").asLong());
+    }
 }
