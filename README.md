@@ -1,6 +1,8 @@
 # NODI
 ![CI](https://github.com/hersonbilajr/nodi/actions/workflows/ci.yml/badge.svg)
 
+**v1.0.0 · Piloto** — [Instalação limpa, métricas, HTTPS e recuperação](docs/release.md). A aplicação funciona em ambiente de demonstração. Pagamentos electrónicos e SOS continuam limitados ao teste.
+
 Plataforma de transporte a pedido para Maputo e Matola. O passageiro escolhe partida e destino, guarda favoritos, vê a rota e compara três tarifas de teste em MZN. As apps acompanham a viagem desde o pedido até à conclusão, com mapa, chat, contacto, partilha revogável e alertas no painel de demonstração. Motoristas aprovados podem ficar online, aceitar ou recusar ofertas. A aplicação permite entrar com telefone e OTP de desenvolvimento, editar o perfil e terminar a sessão. Cada utilizador começa como passageiro. A app do motorista usa o mesmo registo de identidade.
 
 **Etapa 6** · [Painel, candidaturas e ensaio local](docs/admin.md). Gestão de utilizadores, preços, zonas, cupões, denúncias e relatórios CSV.

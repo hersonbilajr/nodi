@@ -1,4 +1,4 @@
-# Modelo aplicado — V1 a V6
+# Modelo aplicado — V1 a V7
 ```mermaid
 erDiagram
     USERS ||--|{ USER_ROLES : possui
@@ -220,3 +220,7 @@ erDiagram
 ```
 
 O código e a percentagem de desconto são copiados para quotes.fare_snapshot. O utilizador tem o indicador suspended. Cada veículo pertence a uma conta e cada revisão fica identificada por um UUID único.
+
+## Implantação
+
+A tabela deployment_mode guarda uma única linha com o perfil associado à base. As bases do piloto previamente utilizadas permanecem locais.
