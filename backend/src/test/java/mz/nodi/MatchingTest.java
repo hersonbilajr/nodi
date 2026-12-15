@@ -276,4 +276,51 @@ class MatchingTest extends ApiTest {
         assertEquals(15300,wallet.at("/simulation/balance").asInt());
         assertFalse(wallet.has("cash"));
     }
+
+    private Account administrator() throws Exception {
+        var user=login(null);
+        db.sql("INSERT INTO user_roles VALUES (?,'ADMIN')").param(user.id()).update();
+        return new Account(user.id(),"Bearer "+postJson("auth/otp/verify",answer(request()),200).get("accessToken").asText());
+    }
+
+    @Test void documentsAndDecisionsRequireIndependentAdmin() throws Exception {
+        var admin=administrator();
+        var request=multipart("/api/v1/application");
+        var image=new java.awt.image.BufferedImage(30,30,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var bytes=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image,"jpeg",bytes);
+        for(String kind:List.of("BI","LICENCE","REGISTRATION","PHOTO"))
+            request.file(kind,bytes.toByteArray());
+        request.param("plate",UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT));
+        request.param("category","STANDARD");
+        call(rider,request,null,200);
+        var revision=db.sql("SELECT revision FROM vehicles WHERE owner_id=?").param(rider.id()).query(UUID.class).single();
+        String path="/api/v1/admin/applications/"+revision;
+        call(rider,get(path+"/BI"),null,403);
+        var decision=Map.of("approve",true,"reason","Teste");
+        call(rider,post(path),decision,403);
+        mvc.perform(get(path+"/BI").header("Authorization",admin.bearer()))
+            .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Cache-Control","no-store"));
+        call(admin,post(path),decision,200);
+        call(admin,post(path),decision,409);
+        call(admin,get(path+"/BI"),null,404);
+        assertTrue(db.sql("SELECT approved FROM drivers WHERE user_id=?").param(rider.id()).query(Boolean.class).single());
+    }
+
+    @Test void adminOperationsAreScoped() throws Exception {
+        var admin=administrator();
+        var driver=login("STANDARD");
+        var path=finish(driver);
+        call(rider,get("/api/v1/admin/summary"),null,403);
+        var message=Map.of("message","Objecto esquecido");
+        call(login(null),post(path+"/report"),message,404);
+        call(rider,post(path+"/report"),message,200);
+        var id=db.sql("SELECT id FROM reports WHERE author=?").param(rider.id()).query(UUID.class).single();
+        var resolution=Map.of("resolution","Devolvido");
+        var target="/api/v1/admin/reports/"+id;
+        call(rider,post(target),resolution,403);
+        call(admin,post(target),resolution,200);
+        call(admin,post(target),resolution,409);
+        assertEquals(7,call(admin,get("/api/v1/admin/summary"),null,200).get("daily").size());
+    }
 }

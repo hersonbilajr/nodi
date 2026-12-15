@@ -95,6 +95,8 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
     if (response.statusCode == 401 && !path.startsWith('auth/')) {
       throw _SessionExpired();
     }
+    if (response.statusCode == 409 && path == 'quotes')
+      throw StateError('Cupão inválido ou expirado.');
     if (response.statusCode == 409) {
       throw StateError('O pedido já não está disponível. Actualiza os dados.');
     }

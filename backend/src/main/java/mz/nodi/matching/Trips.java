@@ -57,6 +57,7 @@ class Trips {
             if (!trip.quoteId().equals(input.quoteId())) throw error(CONFLICT);
             return trip;
         }
+        if (db.sql("SELECT suspended FROM users WHERE id=?").param(passenger).query(Boolean.class).single()) throw error(FORBIDDEN);
         var id=db.sql("""
             INSERT INTO trips(passenger_id,quote_id,request_key,status)
             SELECT q.user_id,q.id,?,'REQUESTED' FROM quotes q
@@ -139,6 +140,7 @@ class Trips {
         String category=category(driver,true);
         String previous=db.sql("SELECT status FROM trip_offers WHERE id=? FOR UPDATE").param(id).query(String.class).single();
         if (previous.equals(status)) return Map.of("status",status);
+        if (accept && db.sql("SELECT suspended FROM users WHERE id=? FOR UPDATE").param(driver).query(Boolean.class).single()) throw error(FORBIDDEN);
         if (accept && !geo.fresh(category,driver)) throw error(CONFLICT);
         if (db.sql("""
             UPDATE trip_offers SET status=? WHERE id=? AND status='PENDING' AND expires_at>clock_timestamp()

@@ -122,6 +122,36 @@ class _HistoryState extends State<HistoryScreen> {
                 style: Theme.of(context).textTheme.titleLarge)
           ])));
 
+  Future<void> report(Payload row) async {
+    var reason = '';
+    final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+                title: const Text('Denunciar viagem'),
+                content: TextField(
+                    maxLines: 4,
+                    maxLength: 800,
+                    decoration:
+                        const InputDecoration(hintText: 'Descreve o incidente'),
+                    onChanged: (s) => reason = s.trim()),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Voltar')),
+                  FilledButton(
+                      onPressed: () {
+                        if (reason.isNotEmpty) Navigator.pop(context, true);
+                      },
+                      child: const Text('Enviar denúncia'))
+                ]));
+    if (ok == true && mounted)
+      await load(action: () async {
+        await widget
+            .api('POST', "history/${row['id']}/report", {'message': reason});
+        return 'Denúncia registada.';
+      });
+  }
+
   Widget receipt(Payload row) {
     final completed = row['status'] == 'COMPLETED';
     final date = DateTime.parse(row['date']).toLocal();
@@ -173,6 +203,12 @@ class _HistoryState extends State<HistoryScreen> {
                           }),
                       child: const Text('Simular confirmação')),
               ],
+              if (row['reported'] == true)
+                const Text('Denúncia registada')
+              else
+                TextButton(
+                    onPressed: () => report(row),
+                    child: const Text('Denunciar viagem')),
               if (completed && row['stars'] == null) ...[
                 Text(
                     widget.driver ? 'Avaliar passageiro' : 'Avaliar motorista'),
