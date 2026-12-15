@@ -31,6 +31,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?run the environment setup}
       SPRING_PROFILES_ACTIVE: local
       SPRING_DATA_REDIS_HOST: redis
+      COMMISSION_BPS: ${COMMISSION_BPS:-1500}
       MATCH_RADIUS_KM: ${MATCH_RADIUS_KM:-5}
       MATCH_TOP_N: ${MATCH_TOP_N:-3}
       OSRM_URL: ${OSRM_URL:-http://osrm:5000}

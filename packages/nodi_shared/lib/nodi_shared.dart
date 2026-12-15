@@ -1,3 +1,5 @@
+import 'history.dart';
+export 'history.dart';
 import 'dart:convert';
 import 'live.dart';
 export 'live.dart';
@@ -144,6 +146,9 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
 
   Future<void> submit() async {
     if (access != null) {
+      try {
+        await unregisterPush(api);
+      } catch (_) {/* Logout must remain available offline. */}
       await api('POST', 'auth/logout', {'refreshToken': refresh!});
       live?.dispose();
       live = null;
