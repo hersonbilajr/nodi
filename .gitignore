@@ -28,3 +28,9 @@ DerivedData/
 __pycache__/
 coverage/
 .attach_pid*
+backups/
+*.dump
+*.dump.sha256
+*.crt
+*.pfx
+tls/

@@ -1,5 +1,11 @@
 # Alterações
 
+## v1.0.0 — Piloto e operação
+
+- Perfis isolados por base, OTP local e adaptador SMS Twilio para produção.
+- HTTPS, métricas Micrometer restritas a administradores e verificação dos registos.
+- Ensaios de carga, implantação descartável, backup e restauro numa base independente.
+- [Guia final, resultados e limitações](docs/release.md). Mobile money continua simulado e SOS é interno.
 ## v0.6.0 — Administração
 
 - Painel Vue, mapa local de viagens, indicadores e relatórios CSV.

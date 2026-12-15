@@ -166,3 +166,30 @@ git tag -a v0.6.0 -m "NODI v0.6.0 — Administração"
 git push origin v0.6.0
 gh release create v0.6.0 --verify-tag --title "NODI v0.6.0 — Administração" --notes "Painel administrativo, mapa, candidaturas, tarifas, denúncias e relatórios."
 ```
+
+## Etapa 7
+
+Sequência equivalente a partir da v0.6.0 em Git Bash com GitHub CLI autenticado. Os comandos reproduzem o fluxo de desenvolvimento. Não recries uma versão já publicada.
+
+```bash
+git fetch origin --tags
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/etapa-7-lancamento
+git merge --ff-only origin/main
+# Aplicar os ficheiros da Etapa 7
+git add .dockerignore .gitignore .env.example .github/workflows/ci.yml admin apps backend compose.production.yaml infra
+git commit -m "feat: isolate production, protect metrics and rehearse HTTPS deployment and recovery"
+git add README.md CHANGELOG.md SECURITY.md docs
+git commit -m "docs: publish pilot operations guide and release notes"
+git push -u origin feature/etapa-7-lancamento
+gh pr create --base develop --head feature/etapa-7-lancamento --title "feat: operação e restauro do piloto" --body "Refs #20, #21, #22"
+gh pr checks feature/etapa-7-lancamento --watch && gh pr merge feature/etapa-7-lancamento --merge
+gh pr create --base main --head develop --title "chore: release NODI v1.0.0" --body "Closes #20, closes #21, closes #22."
+gh pr checks develop --watch && gh pr merge develop --merge
+git switch main
+git pull --ff-only origin main
+git tag -a v1.0.0 -m "NODI v1.0.0 — Piloto de Maputo e Matola"
+git push origin v1.0.0
+gh release create v1.0.0 --verify-tag --title "NODI v1.0.0 — Piloto de Maputo e Matola" --notes "Piloto com HTTPS, métricas e recuperação. Pagamentos electrónicos simulados e SOS interno. Guia em docs/release.md."
+```

@@ -37,6 +37,7 @@ class Security {
         return http.csrf(c -> c.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/**","/api/v1/shared","/actuator/health","/error").permitAll()
+                .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/trips/**").hasRole("PASSENGER")
                 .requestMatchers("/api/v1/drivers/**").hasRole("DRIVER")
