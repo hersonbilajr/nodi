@@ -4,7 +4,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.time.Instant;
 import java.util.*;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -15,8 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-@Profile("local")
 class IdentityService {
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     record Challenge(UUID challengeId, String developmentCode) {}
     record Tokens(String accessToken, String refreshToken, long expiresIn) {}
     record ProfileData(UUID id, String phone, String displayName, List<String> roles) {}
@@ -24,10 +23,12 @@ class IdentityService {
 
     private final JdbcClient db;
     private final JwtEncoder encoder;
+    private final OtpDelivery delivery;
     private final SecureRandom random = new SecureRandom();
     private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder();
 
-    IdentityService(JdbcClient db, JwtEncoder encoder) {
+    IdentityService(JdbcClient db, JwtEncoder encoder, OtpDelivery delivery) {
+        this.delivery=delivery;
         this.db = db;
         this.encoder = encoder;
     }
@@ -50,7 +51,7 @@ class IdentityService {
             WHERE otp_challenges.sends < 3 OR otp_challenges.window_start < now()-interval '15 minutes'
             """).params(phone,id,passwords.encode(code)).update();
         if (changed == 0) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
-        return new Challenge(id,code);
+        return new Challenge(id,delivery.deliver(phone,code));
     }
 
     // Invalid attempts must commit their counter, including the fifth attempt.

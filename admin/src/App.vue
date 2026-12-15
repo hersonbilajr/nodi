@@ -34,7 +34,8 @@ async function submit(){
         <template v-else-if="session.challenge">
           <label for="code">Código de verificação</label>
           <input id="code" v-model="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required>
-          <p class="mb-4 text-sm">Código local de desenvolvimento: {{ session.hint }}</p>
+          <p v-if="session.hint" class="mb-4 text-sm">Código local de desenvolvimento: {{ session.hint }}</p>
+          <p v-else class="mb-4 text-sm">Introduz o código enviado por SMS.</p>
         </template>
         <template v-else>
           <label for="phone">Número de telefone</label>

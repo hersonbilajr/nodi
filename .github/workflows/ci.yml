@@ -38,3 +38,10 @@ jobs:
       - run: flutter test
       - run: flutter pub get && flutter analyze
         working-directory: packages/nodi_shared
+  rehearsal:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash infra/rehearse.sh
