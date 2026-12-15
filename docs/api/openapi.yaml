@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "NODI — Viagens em tempo real",
-    "version": "0.4.0"
+    "title": "NODI — Pagamentos e avaliações",
+    "version": "0.5.0"
   },
   "servers": [
     {
@@ -1278,6 +1278,618 @@
             }
           }
         ]
+      }
+    },
+    "/history": {
+      "get": {
+        "summary": "Histórico pessoal, 20 viagens por página",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "gross": {
+                            "type": "integer",
+                            "format": "int64"
+                          },
+                          "paid": {
+                            "type": "boolean"
+                          },
+                          "metres": {
+                            "type": "integer",
+                            "format": "int64"
+                          }
+                        }
+                      }
+                    },
+                    "simulation": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "simulation"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "driver",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "/history/{id}/payment": {
+      "post": {
+        "summary": "Fixar o método por viagem",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "CASH",
+                        "MPESA",
+                        "EMOLA"
+                      ]
+                    },
+                    "gross": {
+                      "type": "integer",
+                      "format": "int64"
+                    },
+                    "commission": {
+                      "type": "integer",
+                      "format": "int64"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
+                    "sandbox": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "method",
+                    "gross",
+                    "commission",
+                    "paid",
+                    "sandbox"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "CASH",
+                      "MPESA",
+                      "EMOLA"
+                    ]
+                  }
+                },
+                "required": [
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/history/{id}/cash": {
+      "post": {
+        "summary": "Confirmar dinheiro recebido pelo motorista",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "CASH",
+                        "MPESA",
+                        "EMOLA"
+                      ]
+                    },
+                    "gross": {
+                      "type": "integer",
+                      "format": "int64"
+                    },
+                    "commission": {
+                      "type": "integer",
+                      "format": "int64"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
+                    "sandbox": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "method",
+                    "gross",
+                    "commission",
+                    "paid",
+                    "sandbox"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/history/{id}/simulate": {
+      "post": {
+        "summary": "Confirmar simulação local de mobile money",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "CASH",
+                        "MPESA",
+                        "EMOLA"
+                      ]
+                    },
+                    "gross": {
+                      "type": "integer",
+                      "format": "int64"
+                    },
+                    "commission": {
+                      "type": "integer",
+                      "format": "int64"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
+                    "sandbox": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "method",
+                    "gross",
+                    "commission",
+                    "paid",
+                    "sandbox"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "MPESA",
+                      "EMOLA"
+                    ]
+                  },
+                  "gross": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                },
+                "required": [
+                  "reference",
+                  "method",
+                  "gross"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/history/{id}/rating": {
+      "post": {
+        "summary": "Avaliar uma vez por participante",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stars": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "stars"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "stars"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/drivers/me/wallet": {
+      "get": {
+        "summary": "Ganhos em centavos separados por ambiente",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "sandbox": {
+                        "type": "boolean"
+                      },
+                      "gross": {
+                        "type": "integer",
+                        "format": "int64"
+                      },
+                      "commission": {
+                        "type": "integer",
+                        "format": "int64"
+                      },
+                      "net": {
+                        "type": "integer",
+                        "format": "int64"
+                      },
+                      "balance": {
+                        "type": "integer",
+                        "format": "int64"
+                      }
+                    },
+                    "required": [
+                      "sandbox",
+                      "gross",
+                      "commission",
+                      "net",
+                      "balance"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        }
+      }
+    },
+    "/devices": {
+      "put": {
+        "summary": "Registar dispositivo Android",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remover dispositivo Android",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   },

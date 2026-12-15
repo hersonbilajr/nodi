@@ -1,7 +1,9 @@
 # NODI
 ![CI](https://github.com/hersonbilajr/nodi/actions/workflows/ci.yml/badge.svg)
 
-Plataforma de transporte a pedido para Maputo e Matola. Na Etapa 4, o passageiro escolhe partida e destino, guarda favoritos, vê a rota e compara três tarifas de teste em MZN. As apps acompanham a viagem desde o pedido até à conclusão, com mapa, chat, contacto, partilha revogável e alertas no painel de demonstração. Motoristas aprovados podem ficar online, aceitar ou recusar ofertas. A aplicação permite entrar com telefone e OTP de desenvolvimento, editar o perfil e terminar a sessão. Cada utilizador começa como passageiro. A app do motorista usa o mesmo registo de identidade.
+Plataforma de transporte a pedido para Maputo e Matola. O passageiro escolhe partida e destino, guarda favoritos, vê a rota e compara três tarifas de teste em MZN. As apps acompanham a viagem desde o pedido até à conclusão, com mapa, chat, contacto, partilha revogável e alertas no painel de demonstração. Motoristas aprovados podem ficar online, aceitar ou recusar ofertas. A aplicação permite entrar com telefone e OTP de desenvolvimento, editar o perfil e terminar a sessão. Cada utilizador começa como passageiro. A app do motorista usa o mesmo registo de identidade.
+
+**Etapa 5** · [Histórico, pagamentos e notificações Android](docs/payments.md). Dinheiro com confirmação manual e simulações locais de M-Pesa e e-Mola. Não há cobranças electrónicas reais.
 
 ![Entrada no painel administrativo](docs/screenshots/admin.png)
 
