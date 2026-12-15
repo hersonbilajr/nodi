@@ -1,4 +1,4 @@
-# Modelo aplicado — V1 a V5
+# Modelo aplicado — V1 a V6
 ```mermaid
 erDiagram
     USERS ||--|{ USER_ROLES : possui
@@ -198,3 +198,25 @@ erDiagram
         int stars
     }
 ```
+
+## Administração
+
+```mermaid
+erDiagram
+    USERS ||--o| VEHICLES : submete
+    USERS o|--o{ VEHICLES : analisa
+    CATEGORIES ||--o{ VEHICLES : classifica
+    VEHICLES ||--|{ DRIVER_DOCUMENTS : inclui
+    USERS ||--o{ REPORTS : denuncia
+    TRIPS ||--o{ REPORTS : origina
+    USERS o|--o{ REPORTS : resolve
+    USERS ||--o{ ADMIN_ACTIONS : executa
+    PROMOTIONS {
+        varchar code PK
+        int percent
+        boolean enabled
+        date until_date
+    }
+```
+
+O código e a percentagem de desconto são copiados para quotes.fare_snapshot. O utilizador tem o indicador suspended. Cada veículo pertence a uma conta e cada revisão fica identificada por um UUID único.

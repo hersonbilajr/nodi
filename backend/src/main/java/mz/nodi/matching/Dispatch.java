@@ -75,7 +75,7 @@ public class Dispatch {
         db.sql("""
             SELECT d.user_id,d.rating,(accepted+1.0)/(offered+1.0)
             FROM drivers d JOIN user_roles u ON u.user_id=d.user_id AND u.role='DRIVER'
-            WHERE d.approved AND category=:category AND d.user_id<>:passenger AND d.user_id IN (:ids)
+            WHERE d.approved AND NOT EXISTS (SELECT FROM users WHERE id=d.user_id AND suspended) AND category=:category AND d.user_id<>:passenger AND d.user_id IN (:ids)
             AND NOT EXISTS (SELECT FROM trips WHERE driver_id=d.user_id AND status NOT IN ('CANCELLED','COMPLETED'))
             AND NOT EXISTS (SELECT FROM trip_offers WHERE driver_id=d.user_id AND (trip_id=:trip OR status='PENDING'))
             """).param("category",s.category()).param("passenger",s.passenger()).param("trip",s.id())

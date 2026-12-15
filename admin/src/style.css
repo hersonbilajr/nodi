@@ -6,3 +6,51 @@ input {width:100%;border:1px solid #728785;border-radius:.5rem;padding:.7rem;mar
 button {background:#07534e;color:white;border-radius:.5rem;padding:.75rem 1.1rem;font-weight:650}
 button:disabled {opacity:.55}
 :focus-visible {outline:3px solid #cc8214;outline-offset:3px}
+:root{background:#f4f7f6;color:#152f32}
+select{background:white;border:1px solid #c2d1ce;padding:.62rem;border-radius:9px;display:block;width:100%;margin:.4rem 0 1rem}
+button{font-size:14px;white-space:nowrap;transition:background .15s}
+button:hover:not(:disabled){background:#146e60}
+input[type=checkbox]{width:24px;height:24px;display:block;accent-color:#07534e}
+.desk{min-height:100vh;display:grid;grid-template-columns:228px minmax(0,1fr);font-size:14px}
+.desk aside{display:flex;flex-direction:column;background:#0d3434;padding:32px 16px;color:#f5fffc;position:sticky;height:100vh;top:0;overflow:auto}
+.brand,.desk nav button,.row{display:flex;align-items:center;gap:12px}
+.brand{font-weight:850;font-size:24px;letter-spacing:1px;margin:0 12px 42px}
+.desk aside small{margin:0 12px 12px;color:#9abeba}
+.desk nav button,.desk footer button{background:transparent;width:100%;font-weight:500;color:#deedeb;text-align:left;padding:13px 14px;margin:2px 0}
+.desk nav button[aria-current],.desk button[aria-pressed=true]{color:#073a33;background:#a5edbd;font-weight:700}
+.desk footer{margin-top:auto;border-top:1px solid #39615d;padding:18px 12px 0}
+.desk footer button{padding-left:0;color:#a6cfca}
+.desk main{padding:32px clamp(18px,3vw,56px);max-width:1650px;width:100%;margin:auto;align-self:start;margin-top:0}
+.row{justify-content:space-between;flex-wrap:wrap}
+.row input{flex:1;min-width:150px;margin:0}
+.desk header{margin-bottom:26px}
+.desk header small,.desk aside small{font-size:11px;font-weight:750;letter-spacing:1.5px}
+.desk header select{width:auto;margin:0}
+.desk h1{font-weight:750;font-size:clamp(24px,2.3vw,34px);letter-spacing:-1px}
+.desk h2{font-weight:700;font-size:18px;margin-bottom:10px;overflow-wrap:anywhere}
+.panel{border-radius:18px;background:white;padding:22px;border:1px solid #e1eae7;min-width:0}
+.panel p,.desk main small{font-size:13px;color:#526d6c}
+.panel p,.desk [role=status]:not(:empty){margin:10px 0}
+.stats,.overview{display:grid;gap:16px;margin-bottom:18px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats strong{display:block;margin-top:12px;font-size:clamp(17px,1.6vw,29px);letter-spacing:-.6px}
+.stats .panel:first-child{background:#07534e;color:white}
+.stats .panel:first-child small{color:#c1ece1}
+.overview{grid-template-columns:1fr 1.22fr}
+.bars{height:155px;display:flex;gap:1%;border-bottom:1px solid #bfd5cf;background:repeating-linear-gradient(to top,#ecf2f0 0 1px,transparent 1px 25%);margin:16px 0 8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:end;text-align:center;font-size:12px}
+.bars i,.bars b{background:#e48842;display:block;width:74%;margin:0 auto;border-radius:3px 3px 0 0}
+.bars b{background:#087962}
+.trip{background:white;border-top:1px solid #edf1f0;border-radius:0;color:#163d38;width:100%;text-align:left;white-space:normal;padding:12px 0;font-weight:500}
+.trip:hover:not(:disabled){background:#eff9f3}
+.map{position:relative;overflow:hidden;border-radius:14px;background:#e1eae4;margin:6px 0 14px}
+.map svg{width:100%;display:block;max-height:58vh}
+.map a{position:absolute;bottom:0;right:0;padding:3px 6px;background:#ffffffd9;font-size:10px}
+.overview .map svg{height:345px}
+.scroll{overflow-x:auto}
+table{width:100%;white-space:nowrap;text-align:left;margin:18px 0}
+th,td{padding:12px;border-bottom:1px solid #e2ece9}
+th{background:#f4f7f6;color:#42625d;font-size:13px}
+td button{padding:7px 12px}
+@media(max-width:1120px){.stats{grid-template-columns:1fr 1fr}.overview{grid-template-columns:1fr}}
+@media(max-width:800px){.desk{display:block}.desk aside{height:auto;position:static;padding:14px}.brand{margin:0 0 8px;font-size:20px}.desk aside small{display:none}.desk nav{display:flex;overflow-x:auto}.desk nav button{padding:10px}.desk footer{position:absolute;top:6px;right:14px;border:0;padding:0;font-size:0}.desk footer button{padding:12px}.panel{padding:14px}.stats{gap:8px}.desk main{padding:20px 12px}.overview .map svg{height:auto}}

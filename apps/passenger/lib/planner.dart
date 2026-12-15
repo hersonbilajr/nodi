@@ -19,6 +19,7 @@ class Planner extends StatefulWidget {
 class _PlannerState extends State<Planner> with WidgetsBindingObserver {
   Place? origin, destination;
   bool pickingOrigin = true, locating = false, loading = false;
+  String coupon = '';
   int revision = 0;
   Json? estimate;
   List<LatLng> line = const [];
@@ -225,8 +226,11 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
       selected = null;
     });
     try {
-      final data = await widget.api('POST', 'quotes',
-          {'origin': origin!.position, 'destination': destination!.position});
+      final data = await widget.api('POST', 'quotes', {
+        if (coupon.isNotEmpty) 'coupon': coupon,
+        'origin': origin!.position,
+        'destination': destination!.position
+      });
       if (!mounted || key != revision) return;
       final points = (data['route']['geometry'] as List)
           .map((p) => coordinates(p))
@@ -320,6 +324,18 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
                     field(true),
                     const Divider(height: 1),
                     field(false),
+                    TextField(
+                        decoration: const InputDecoration(
+                            labelText: 'Cupão (opcional)',
+                            prefixIcon: Icon(Icons.local_offer_outlined)),
+                        maxLength: 20,
+                        enabled: !loading,
+                        onChanged: (value) => setState(() {
+                              coupon = value.trim().toUpperCase();
+                              estimate = null;
+                              selected = null;
+                              expiry?.cancel();
+                            })),
                     if (message != null)
                       Semantics(
                           liveRegion: true,

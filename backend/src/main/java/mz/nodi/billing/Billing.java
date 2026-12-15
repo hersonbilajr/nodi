@@ -121,13 +121,13 @@ public class Billing {
         var items=db.sql("""
             SELECT t.id,t.status,t.created_at AS date,q.distance_m AS metres,
               CASE WHEN t.status='COMPLETED' THEN q.total_cents ELSE t.cancellation_cents END AS gross,
-              p.method,p.commission,p.reference,p.paid_at IS NOT NULL AS paid,p.sandbox,r.stars
+              p.method,p.commission,p.reference,p.paid_at IS NOT NULL AS paid,p.sandbox,r.stars,EXISTS(SELECT FROM reports WHERE trip_id=t.id AND author=?) AS reported
             FROM trips t JOIN quotes q ON q.id=t.quote_id
             LEFT JOIN payments p ON p.trip_id=t.id LEFT JOIN ratings r ON r.trip_id=t.id AND r.author=?
             WHERE t.status IN ('COMPLETED','CANCELLED') AND
               CASE WHEN ? THEN driver_id ELSE passenger_id END=?
             ORDER BY t.created_at DESC,t.id LIMIT 20 OFFSET ?
-            """).params(user,driver,user,offset).query().listOfRows();
+            """).params(user,user,driver,user,offset).query().listOfRows();
         return Map.of("items",items,"simulation",local);
     }
 
