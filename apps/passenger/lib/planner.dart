@@ -279,6 +279,7 @@ class _PlannerState extends State<Planner> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Planear viagem'), actions: [
+          HistoryButton(api: widget.api, driver: false),
           IconButton(
               tooltip: 'Viagem actual',
               onPressed: () => showBooking(null, null),

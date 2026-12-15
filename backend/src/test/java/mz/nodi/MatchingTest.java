@@ -230,4 +230,50 @@ class MatchingTest extends ApiTest {
         call(admin,post("/api/v1/admin/sos/"+event+"/ack"),null,204);
         assertNotEquals(event,call(admin,get("/api/v1/admin/sos"),null,200).at("/items/0/id").asLong());
     }
+
+    private String finish(Account driver) throws Exception {
+        var path=pair(driver);
+        for(String state:List.of("DRIVER_ARRIVING","ARRIVED","IN_PROGRESS","COMPLETED"))
+            act(driver,path,state,200);
+        return path.replace("/live/","/history/");
+    }
+
+    @Test void cashAndRatingsAreScoped() throws Exception {
+        var driver=login("STANDARD");
+        var path=finish(driver);
+        var other=login(null);
+        var cash=Map.of("method","CASH");
+        call(other,post(path+"/payment"),cash,404);
+        call(driver,post(path+"/payment"),cash,403);
+        call(rider,post(path+"/payment"),cash,200);
+        call(rider,post(path+"/cash"),null,403);
+        for(int i=0;i<2;i++) call(driver,post(path+"/cash"),null,200);
+        var wallet=call(driver,get("/api/v1/drivers/me/wallet"),null,200);
+        assertEquals(-2700,wallet.at("/cash/balance").asInt());
+        assertEquals(15300,wallet.at("/cash/net").asInt());
+        for(var account:List.of(rider,driver)) {
+            call(account,post(path+"/rating"),Map.of("stars",6),400);
+            call(account,post(path+"/rating"),Map.of("stars",4),200);
+            call(account,post(path+"/rating"),Map.of("stars",3),409);
+        }
+        assertTrue(call(other,get("/api/v1/history"),null,200).get("items").isEmpty());
+        assertEquals(4,call(rider,get("/api/v1/history"),null,200).at("/items/0/stars").asInt());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"MPESA","EMOLA"})
+    void simulatedReceiptIsBoundToPayment(String method) throws Exception {
+        var driver=login("STANDARD");
+        var path=finish(driver);
+        var payment=call(rider,post(path+"/payment"),Map.of("method",method),200);
+        call(rider,post(path+"/payment"),Map.of("method","CASH"),409);
+        var ref=payment.get("reference").asText();
+        call(rider,post(path+"/simulate"),Map.of("reference",ref,"method",method,"gross",1),409);
+        var data=Map.of("reference",ref,"method",method,"gross",18000);
+        call(driver,post(path+"/simulate"),data,403);
+        for(int i=0;i<2;i++) call(rider,post(path+"/simulate"),data,200);
+        var wallet=call(driver,get("/api/v1/drivers/me/wallet"),null,200);
+        assertEquals(15300,wallet.at("/simulation/balance").asInt());
+        assertFalse(wallet.has("cash"));
+    }
 }
