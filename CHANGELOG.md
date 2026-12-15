@@ -1,5 +1,12 @@
 # Alterações
 
+## v0.6.0 — Administração
+
+- Painel Vue, mapa local de viagens, indicadores e relatórios CSV.
+- Candidaturas web, revisão de documentos cifrados e suspensão de novos pedidos.
+- Categorias, zonas, tarifas, cupões e tratamento de denúncias.
+- [Guia de demonstração](docs/admin.md).
+
 ## v0.5.0 — Pagamentos e avaliações
 
 - Confirmação de dinheiro, simulações de M-Pesa e e-Mola e carteira separada por ambiente.
