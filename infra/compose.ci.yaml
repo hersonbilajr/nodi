@@ -1,0 +1,8 @@
+# Predictable test double for routing. Regional OSRM is exercised separately.
+services:
+  osrm:
+    build: !reset null
+    image: python:3.12-alpine
+    command: ["python", "/fixture.py"]
+    volumes:
+      - "./infra/route_fixture.py:/fixture.py:ro"

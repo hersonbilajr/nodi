@@ -7,3 +7,9 @@ apps
 packages
 **/*.pem
 **/*.key
+
+**/backups
+**/*.dump*
+**/tls
+**/service-account*.json
+**/firebase-adminsdk*.json
