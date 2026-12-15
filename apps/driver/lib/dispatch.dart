@@ -235,7 +235,9 @@ class _DispatchState extends State<DispatchScreen> {
             .ceil()
             .clamp(0, 15);
     return Scaffold(
-        appBar: AppBar(title: const Text('Disponibilidade')),
+        appBar: AppBar(
+            title: const Text('Disponibilidade'),
+            actions: [HistoryButton(api: widget.api, driver: true)]),
         body: SafeArea(
             child: ListView(padding: const EdgeInsets.all(20), children: [
           if (trip != null && widget.live != null) ...[

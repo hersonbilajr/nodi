@@ -112,3 +112,30 @@ git tag -a v0.4.0 -m "NODI v0.4.0 — Viagens em tempo real"
 git push origin v0.4.0
 gh release create v0.4.0 --verify-tag --title "NODI v0.4.0 — Viagens em tempo real" --notes "Estados, acompanhamento, chat, partilha revogável e alertas de demonstração."
 ```
+
+## Etapa 5
+
+Sequência equivalente em Git Bash para publicar a partir da Etapa 4 com GitHub CLI autenticado. Preservar as tags já publicadas. Aguardar cada conjunto de verificações antes da integração.
+
+```bash
+git fetch origin --tags
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/etapa-5-pagamentos
+git merge --ff-only origin/main
+# Aplicar a implementação da Etapa 5
+git add .env.example apps backend compose.yaml infra/demo-live.py infra/demo-payments.py packages/nodi_shared
+git commit -m "feat: settle trips, reconcile earnings and add ratings and Android push"
+git add README.md CHANGELOG.md docs
+git commit -m "docs: document settlement, history and FCM"
+git push -u origin feature/etapa-5-pagamentos
+gh pr create --base develop --head feature/etapa-5-pagamentos --title "feat: pagamentos e avaliações" --body "Refs #12, #13, #14, #15"
+gh pr checks feature/etapa-5-pagamentos --watch && gh pr merge feature/etapa-5-pagamentos --merge
+gh pr create --base main --head develop --title "chore: release NODI v0.5.0" --body "Closes #12, closes #13, closes #14, closes #15."
+gh pr checks develop --watch && gh pr merge develop --merge
+git switch main
+git pull --ff-only origin main
+git tag -a v0.5.0 -m "NODI v0.5.0 — Pagamentos e avaliações"
+git push origin v0.5.0
+gh release create v0.5.0 --verify-tag --title "NODI v0.5.0 — Pagamentos e avaliações" --notes "Dinheiro, simulação de M-Pesa e e-Mola, ganhos, avaliações e FCM Android."
+```

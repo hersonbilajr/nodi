@@ -1,3 +1,4 @@
+import 'history.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -378,6 +379,15 @@ class _PanelState extends State<TripPanel> {
             child: const Text('Cancelar viagem')),
       if (status == 'CANCELLED')
         Text('Taxa de cancelamento: ${money(d?['cancellationCents'] ?? 0)}'),
+      if (ended)
+        TextButton.icon(
+            icon: const Icon(Icons.receipt_long),
+            label: const Text("Pagamento e avaliação"),
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) =>
+                        HistoryScreen(api: live.api, driver: widget.driver)))),
       if (ended)
         FilledButton(
             onPressed: widget.onExit,

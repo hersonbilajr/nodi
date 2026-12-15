@@ -1,5 +1,11 @@
 # Alterações
 
+## v0.5.0 — Pagamentos e avaliações
+
+- Confirmação de dinheiro, simulações de M-Pesa e e-Mola e carteira separada por ambiente.
+- Histórico, avaliações recíprocas e notificações Android opcionais por FCM.
+- [Demonstração e limites](docs/payments.md).
+
 ## v0.4.0 — Viagens em tempo real
 
 - Estados até à conclusão, localização com ETA, mapa partilhado pelas apps e comandos idempotentes.

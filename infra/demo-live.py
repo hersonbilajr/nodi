@@ -65,6 +65,7 @@ def demo(observer=None):
     assert replay["status"] == "COMPLETED" and len(replay["events"]) == 6
     assert not call("trips/current", passenger)
     print("Seis eventos recuperados. Viagem concluída.")
+    return passenger, driver, trip
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Modelo aplicado — V1 a V4
+# Modelo aplicado — V1 a V5
 ```mermaid
 erDiagram
     USERS ||--|{ USER_ROLES : possui
@@ -168,5 +168,33 @@ erDiagram
         uuid recipient
         uuid trip_id
         text kind
+    }
+```
+
+## Cobranças e notificações
+
+```mermaid
+erDiagram
+    TRIPS ||--o| PAYMENTS : liquida
+    TRIPS ||--o{ RATINGS : recebe
+    USERS ||--o{ RATINGS : escreve
+    USERS ||--o{ RATINGS : recebe
+    USERS ||--o{ PUSH_DEVICES : regista
+    PUSH_DEVICES ||--o{ PUSH_JOBS : recebe
+    TRIP_OFFERS o|--o{ PUSH_JOBS : origina
+    PAYMENTS {
+        uuid trip_id PK,FK
+        uuid reference UK
+        text method
+        bigint gross
+        bigint commission
+        boolean sandbox
+        timestamptz paid_at
+    }
+    RATINGS {
+        uuid trip_id PK,FK
+        uuid author PK,FK
+        uuid recipient FK
+        int stars
     }
 ```
