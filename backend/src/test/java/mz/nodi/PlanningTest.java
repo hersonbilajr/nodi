@@ -100,4 +100,19 @@ class PlanningTest extends ApiTest {
         mvc.perform(delete(path+"/"+id).header("Authorization",bearer)).andExpect(status().isNoContent());
         mvc.perform(get(path).header("Authorization",bearer)).andExpect(jsonPath("$.items").isEmpty());
     }
+
+    @Test void couponSnapshotSurvivesRuleChanges() throws Exception {
+        var code="TEST"+UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
+        db.sql("INSERT INTO promotions VALUES(?,10,true,current_date+2)").param(code).update();
+        var body=json.writeValueAsBytes(Map.of("origin",START,"destination",END,"coupon",code));
+        var first=mvc.perform(post("/api/v1/quotes").header("Authorization",bearer)
+            .contentType("application/json").content(body)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.quotes[0].totalCents").value(9000)).andReturn();
+        var id=UUID.fromString(json.readTree(first.getResponse().getContentAsByteArray()).at("/quotes/0/id").asText());
+        db.sql("UPDATE promotions SET percent=20 WHERE code=?").param(code).update();
+        mvc.perform(post("/api/v1/quotes").header("Authorization",bearer)
+            .contentType("application/json").content(body)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.quotes[0].totalCents").value(8000));
+        assertEquals(9000,db.sql("SELECT total_cents FROM quotes WHERE id=?").param(id).query(Integer.class).single());
+    }
 }

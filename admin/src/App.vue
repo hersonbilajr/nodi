@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import Alerts from './SosAlerts.vue'
+import Desk from './AdminDesk.vue'
+import Candidate from './AdminCandidate.vue'
+import {applicant} from './session'
 import {ref} from 'vue'
 import {useSession} from './session'
+function switchMode(){location.hash=applicant?"":"candidatura";location.reload()}
 const session=useSession()
 const phone=ref('+258')
 const code=ref('')
@@ -20,10 +23,12 @@ async function submit(){
 }
 </script>
 <template>
-  <main class="max-w-lg mx-auto px-6 pt-16 sm:pt-24">
-    <header class="mb-10 text-3xl font-black tracking-tight">NODI <span class="text-sm font-medium">/ Administração</span></header>
+  <Desk v-if="session.name && !applicant" />
+  <Candidate v-else-if="session.name" />
+  <main v-else class="max-w-lg mx-auto px-6 pt-16 sm:pt-24">
+    <header class="mb-10 text-3xl font-black tracking-tight">NODI <span class="text-sm font-medium">/ {{applicant ? "Candidatura" : "Administração"}}</span></header>
     <section class="rounded-2xl bg-white p-8 shadow-sm">
-      <h1 class="mb-6 text-2xl font-bold">{{ session.name ? 'Conta administrativa' : 'Entrar no painel' }}</h1>
+      <h1 class="mb-6 text-2xl font-bold">{{ session.name ? 'Conta' : 'Entrar' }}</h1>
       <form @submit.prevent="submit">
         <p v-if="session.name" class="mb-5">{{ session.name }}</p>
         <template v-else-if="session.challenge">
@@ -39,6 +44,6 @@ async function submit(){
         <button :disabled="busy">{{ session.name?'Terminar sessão':session.challenge?'Verificar código':'Pedir código' }}</button>
       </form>
     </section>
-    <Alerts v-if="session.name" />
+    <a class="block mt-6 underline" :href="applicant ? '/' : '/#candidatura'" @click.prevent="switchMode">{{applicant?"Voltar à administração":"Candidatura de motorista"}}</a>
   </main>
 </template>

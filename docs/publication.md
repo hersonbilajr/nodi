@@ -139,3 +139,30 @@ git tag -a v0.5.0 -m "NODI v0.5.0 — Pagamentos e avaliações"
 git push origin v0.5.0
 gh release create v0.5.0 --verify-tag --title "NODI v0.5.0 — Pagamentos e avaliações" --notes "Dinheiro, simulação de M-Pesa e e-Mola, ganhos, avaliações e FCM Android."
 ```
+
+## Etapa 6
+
+Sequência equivalente em Git Bash para publicar a partir da Etapa 5 com GitHub CLI autenticado. Preservar as tags já publicadas. Aguardar cada conjunto de verificações antes da integração.
+
+```bash
+git fetch origin --tags
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/etapa-6-administracao
+git merge --ff-only origin/main
+# Aplicar a implementação da Etapa 6
+git add admin/src apps backend infra/demo-admin.py infra/nginx.conf packages
+git commit -m "feat: implement operations dashboard, document review, pricing rules and reports"
+git add README.md CHANGELOG.md docs
+git commit -m "docs: document administration and acceptance tests"
+git push -u origin feature/etapa-6-administracao
+gh pr create --base develop --head feature/etapa-6-administracao --title "feat: painel de administração" --body "Refs #16, #17, #18, #19"
+gh pr checks feature/etapa-6-administracao --watch && gh pr merge feature/etapa-6-administracao --merge
+gh pr create --base main --head develop --title "chore: release NODI v0.6.0" --body "Closes #16, closes #17, closes #18, closes #19."
+gh pr checks develop --watch && gh pr merge develop --merge
+git switch main
+git pull --ff-only origin main
+git tag -a v0.6.0 -m "NODI v0.6.0 — Administração"
+git push origin v0.6.0
+gh release create v0.6.0 --verify-tag --title "NODI v0.6.0 — Administração" --notes "Painel administrativo, mapa, candidaturas, tarifas, denúncias e relatórios."
+```

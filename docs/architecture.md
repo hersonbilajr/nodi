@@ -65,3 +65,7 @@ stateDiagram-v2
 ```
 
 O passageiro pode cancelar durante a pesquisa. Após a aceitação, ambos podem cancelar até ao início da corrida. Apenas o motorista atribuído pode avançar para os estados de deslocação e conclusão. Ao terminar, a transacção apaga a partilha e os índices de unicidade permitem reservar outra viagem. [Fluxo de teste e eventos WebSocket](live.md).
+
+## Administração
+
+A [Etapa 6](admin.md) usa o mesmo serviço Spring e a sessão Pinia. A política ADMIN cobre /api/v1/admin. A candidatura usa a identidade autenticada e a consulta pelo candidato só devolve o estado e a justificação. A decisão é transaccional e exige uma revisão pendente. A aprovação cria o perfil de motorista e atribui o papel DRIVER. Os documentos são lidos por pedido autenticado, sem URL pública. O mapa usa consulta periódica para a vista agregada da frota, independente do canal STOMP privado entre participantes. Os relatórios usam a vista driver_ledger e os dias de Maputo.

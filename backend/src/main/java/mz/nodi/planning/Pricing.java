@@ -32,6 +32,11 @@ class Pricing {
         Instant now = Instant.now();
         int hour = now.atZone(ZoneId.of("Africa/Maputo")).getHour();
         Instant expires = now.plusSeconds(300).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        int discount = trip.coupon()==null ? 0 : db.sql("""
+            SELECT percent FROM promotions WHERE code=? AND enabled
+            AND until_date >= (now() AT TIME ZONE 'Africa/Maputo')::date
+            """).param(trip.coupon()).query(Integer.class).optional()
+            .orElseThrow(()->new ResponseStatusException(HttpStatus.CONFLICT));
         var fares = db.sql("""
             SELECT DISTINCT ON (category) f.*, c.name, to_jsonb(f)::text AS snapshot
             FROM fares f JOIN categories c ON c.code=f.category JOIN zones z ON z.id=f.zone_id
@@ -45,11 +50,11 @@ class Pricing {
         if (fares.isEmpty()) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY);
         List<Quote> quotes = new ArrayList<>();
         for (var fare : fares) {
-            var quote = new Quote(UUID.randomUUID(),fare.category(),fare.name(),fare.total(route.meters(),route.seconds()));
+            var quote = new Quote(UUID.randomUUID(),fare.category(),fare.name(),BigDecimal.valueOf(fare.total(route.meters(),route.seconds())).multiply(BigDecimal.valueOf(100-discount,2)).setScale(0,RoundingMode.HALF_UP).longValueExact());
             db.sql("""
                 INSERT INTO quotes(id,user_id,fare_id,fare_snapshot,origin,destination,distance_m,duration_s,total_cents,expires_at)
-                VALUES (?,?,?,?::jsonb,ST_SetSRID(ST_MakePoint(?,?),4326),ST_SetSRID(ST_MakePoint(?,?),4326),?,?,?,?)
-                """).params(quote.id(),user,fare.id(),fare.snapshot(),trip.origin().lon(),trip.origin().lat(),
+                VALUES (?,?,?,?::jsonb || jsonb_build_object('coupon',?::text,'discount',?::int),ST_SetSRID(ST_MakePoint(?,?),4326),ST_SetSRID(ST_MakePoint(?,?),4326),?,?,?,?)
+                """).params(quote.id(),user,fare.id(),fare.snapshot(),trip.coupon()==null?"":trip.coupon(),discount,trip.origin().lon(),trip.origin().lat(),
                     trip.destination().lon(),trip.destination().lat(),route.meters(),route.seconds(),
                     quote.totalCents(),expires.atOffset(ZoneOffset.UTC)).update();
             quotes.add(quote);

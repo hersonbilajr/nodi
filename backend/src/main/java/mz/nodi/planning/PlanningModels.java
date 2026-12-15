@@ -20,7 +20,7 @@ final class PlanningModels {
     record Favorite(UUID id, String label, Point point) {}
     record SaveFavorite(@NotBlank @Size(max=100) String label, @NotNull @Valid Point point) {}
     record Rename(@NotBlank @Size(max=100) String label) {}
-    record Journey(@NotNull @Valid Point origin, @NotNull @Valid Point destination) {}
+    record Journey(@NotNull @Valid Point origin, @NotNull @Valid Point destination, @Pattern(regexp="[A-Z0-9_-]{3,20}") String coupon) {}
     record Step(String maneuver, String modifier, String street, int meters) {}
     record Route(int meters, int seconds, List<Point> geometry, List<Step> steps) {}
     record Category(String code, String name) {}

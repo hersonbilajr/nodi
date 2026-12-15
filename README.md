@@ -3,9 +3,11 @@
 
 Plataforma de transporte a pedido para Maputo e Matola. O passageiro escolhe partida e destino, guarda favoritos, vê a rota e compara três tarifas de teste em MZN. As apps acompanham a viagem desde o pedido até à conclusão, com mapa, chat, contacto, partilha revogável e alertas no painel de demonstração. Motoristas aprovados podem ficar online, aceitar ou recusar ofertas. A aplicação permite entrar com telefone e OTP de desenvolvimento, editar o perfil e terminar a sessão. Cada utilizador começa como passageiro. A app do motorista usa o mesmo registo de identidade.
 
+**Etapa 6** · [Painel, candidaturas e ensaio local](docs/admin.md). Gestão de utilizadores, preços, zonas, cupões, denúncias e relatórios CSV.
+
 **Etapa 5** · [Histórico, pagamentos e notificações Android](docs/payments.md). Dinheiro com confirmação manual e simulações locais de M-Pesa e e-Mola. Não há cobranças electrónicas reais.
 
-![Entrada no painel administrativo](docs/screenshots/admin.png)
+![Painel de operações com GPS simulado](docs/screenshots/operations.png)
 
 ## Arranque local
 Na raiz, com Docker Compose e Python 3:
