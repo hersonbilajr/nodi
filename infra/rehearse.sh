@@ -27,6 +27,8 @@ wait_for_api http://127.0.0.1:8080/actuator/health
 curl -fs http://127.0.0.1:8080/ | grep -q NODI
 "${local_stack[@]}" exec -T db psql -U nodi -d nodi -v ON_ERROR_STOP=1 < infra/demo-drivers.sql
 python3 infra/demo-admin.py
+# Keep both batches inside the gateway OTP rate limit.
+sleep 13
 python3 infra/load.py
 python3 infra/recovery.py drill backups/ci.dump --project nodi_ci
 "${local_stack[@]}" logs --no-color backend gateway | python3 infra/log_check.py
