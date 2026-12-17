@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 class OtpDelivery {
-    private final boolean local;
+    private final boolean local, disabled;
     private final String account, token, sender;
     private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 
@@ -22,19 +22,21 @@ class OtpDelivery {
         local=profiles.equals(List.of("local"));
         if(!local && !profiles.equals(List.of("production")))
             throw new IllegalStateException("Choose exactly one deployment profile");
+        disabled="true".equals(env.getProperty("NODI_SMS_DISABLED"));
         account=env.getProperty("TWILIO_ACCOUNT_SID","");
         token=env.getProperty("TWILIO_AUTH_TOKEN","");
         sender=env.getProperty("TWILIO_FROM","");
         if(!local) {
             String documentKey=env.getProperty("DOCUMENT_SECRET","");
-            if(!account.matches("AC[a-fA-F0-9]{32}") || token.isBlank() ||
-               !sender.matches("[+][1-9][0-9]{7,14}") || Base64.getDecoder().decode(documentKey).length<32 ||
+            if((!disabled && (!account.matches("AC[a-fA-F0-9]{32}") || token.isBlank() ||
+               !sender.matches("[+][1-9][0-9]{7,14}"))) || Base64.getDecoder().decode(documentKey).length<32 ||
                Arrays.equals(Base64.getDecoder().decode(documentKey),Base64.getDecoder().decode(env.getRequiredProperty("JWT_SECRET"))))
                 throw new IllegalStateException("Missing SMS configuration or independent document key");
         }
     }
 
     String deliver(String phone,String code) {
+        if(disabled) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         if(local) return code;
         if(!phone.matches("[+]2588[2-7][0-9]{7}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         String form="To="+URLEncoder.encode(phone,UTF_8)+"&From="+URLEncoder.encode(sender,UTF_8)
