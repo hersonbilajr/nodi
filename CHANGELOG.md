@@ -1,5 +1,12 @@
 # Alterações
 
+## v1.1.0 — Hospedagem do piloto
+
+- Painel Vue público com operações simuladas em memória e sem acesso à API.
+- Implantação experimental do painel autenticado, Spring Boot, Redis, PostGIS e OSRM no Railway.
+- Bloqueio explícito de pedidos e validação de OTP quando o envio de SMS está desactivado.
+- [Verificações e limites](docs/railway.md). O piloto não processa pagamentos móveis reais.
+
 ## v1.0.0 — Piloto e operação
 
 - Perfis isolados por base, OTP local e adaptador SMS Twilio para produção.
