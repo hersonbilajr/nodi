@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
 import 'nodi_shared.dart' show NodiApi;
 import 'live.dart' show Payload;
@@ -41,7 +42,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryState extends State<HistoryScreen> {
   Payload wallet = {};
   List items = [];
-  bool sandbox = false, busy = false;
+  bool sandbox = false, busy = false, mobileMoney = false;
   int offset = 0;
   String? notice;
 
@@ -66,6 +67,7 @@ class _HistoryState extends State<HistoryScreen> {
       offset = next;
       items = data['items'];
       sandbox = data['simulation'];
+      mobileMoney = data['mobileMoney'] == true;
     } catch (e) {
       notice = e is StateError
           ? e.message
@@ -118,7 +120,7 @@ class _HistoryState extends State<HistoryScreen> {
             Text("Comissão  ${amount(row['commission'])}"),
             Text("Ganho líquido  ${amount(row['net'])}"),
             Text(
-                "${row['sandbox'] ? 'Saldo de teste' : 'Comissão a entregar'}  ${amount((row['balance'] as int).abs())}",
+                "${row['sandbox'] ? 'Saldo de teste' : (row['balance'] < 0 ? 'Comissão a entregar' : 'Saldo a receber')}  ${amount((row['balance'] as int).abs())}",
                 style: Theme.of(context).textTheme.titleLarge)
           ])));
 
@@ -157,10 +159,10 @@ class _HistoryState extends State<HistoryScreen> {
     final date = DateTime.parse(row['date']).toLocal();
     final gross = amount(row['gross']);
     final method = row['method'];
-    const labels = {
+    final labels = {
       'CASH': 'Dinheiro',
-      'MPESA': 'M-Pesa (teste)',
-      'EMOLA': 'e-Mola (teste)'
+      'MPESA': sandbox ? 'M-Pesa (teste)' : 'M-Pesa',
+      'EMOLA': sandbox ? 'e-Mola (teste)' : 'e-Mola'
     };
     return Card(
         child: Padding(
@@ -176,7 +178,7 @@ class _HistoryState extends State<HistoryScreen> {
                 if (method == null && !widget.driver)
                   Wrap(spacing: 6, children: [
                     for (final entry in labels.entries)
-                      if (entry.key == 'CASH' || sandbox)
+                      if (entry.key == 'CASH' || sandbox || mobileMoney)
                         OutlinedButton(
                             onPressed: () => submit(
                                 row,
@@ -185,6 +187,31 @@ class _HistoryState extends State<HistoryScreen> {
                                 {'method': entry.key}),
                             child: Text(entry.value))
                   ]),
+                if (mobileMoney &&
+                    !widget.driver &&
+                    !row['paid'] &&
+                    row['sandbox'] == false &&
+                    (method == 'MPESA' || method == 'EMOLA'))
+                  FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () => load(action: () async {
+                              final result = await widget.api(
+                                  'POST', "history/${row['id']}/checkout", {});
+                              final uri = Uri.parse(result['url']);
+                              if (uri.scheme != 'https' ||
+                                  uri.host != 'paysuite.tech' ||
+                                  uri.userInfo.isNotEmpty ||
+                                  uri.port != 443 ||
+                                  !await launchUrl(uri,
+                                      mode: LaunchMode.externalApplication)) {
+                                throw StateError(
+                                    'Não foi possível abrir a PaySuite.');
+                              }
+                              return 'Confirma na PaySuite e actualiza o histórico dentro de um minuto.';
+                            }),
+                    child: Text('Pagar $gross com ${labels[method]}'),
+                  ),
                 if (!row['paid'] && method == 'CASH' && widget.driver)
                   FilledButton(
                       onPressed: () => submit(
@@ -252,7 +279,7 @@ class _HistoryState extends State<HistoryScreen> {
                   if (widget.driver && wallet.isEmpty)
                     const Text('Sem ganhos registados.'),
                   if (wallet['cash'] != null)
-                    summary('Recebido em dinheiro', wallet['cash']),
+                    summary('Ganhos reais', wallet['cash']),
                   if (wallet['simulation'] != null)
                     summary('Simulação · sem valor real', wallet['simulation']),
                   if (!busy && items.isEmpty)

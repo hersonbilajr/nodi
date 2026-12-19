@@ -92,6 +92,10 @@ class _ProfileState extends ConsumerState<ProfileScreen> {
         .send(request)
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 15));
+    if ((response.statusCode == 401 || response.statusCode == 403) &&
+        path.startsWith('auth/otp/')) {
+      throw StateError('Verificação indisponível ou código inválido.');
+    }
     if (response.statusCode == 401 && !path.startsWith('auth/')) {
       throw _SessionExpired();
     }

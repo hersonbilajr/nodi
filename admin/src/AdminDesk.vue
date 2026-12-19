@@ -15,7 +15,7 @@ const docs=ref<Record<string,string>>({}),open=ref(''),reason=ref('')
 const money=(n:number)=>(n/100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' MZN'
 const sum=(key:Exclude<keyof Daily,'day'>)=>daily.value.reduce((a,d)=>a+d[key],0)
 const peak=computed(()=>Math.max(1,...daily.value.map(d=>d.completed+d.cancelled)))
-const stats=computed(()=>[['Viagens concluídas',sum('completed')],['Recebido em dinheiro',money(sum('gross'))],['Comissões',money(sum('fee'))],['Ganhos líquidos',money(sum('net'))]])
+const stats=computed(()=>[['Viagens concluídas',sum('completed')],['Total recebido',money(sum('gross'))],['Comissões',money(sum('fee'))],['Ganhos líquidos',money(sum('net'))]])
 function clear(){
   Object.values(docs.value).forEach(url=>URL.revokeObjectURL(url))
   docs.value={};open.value='';reason.value=''

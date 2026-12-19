@@ -2,6 +2,8 @@ services:
   backend:
     environment:
       SPRING_PROFILES_ACTIVE: production
+      NODI_PAYMENTS_ENABLED: ${NODI_PAYMENTS_ENABLED:-false}
+      PAYSUITE_TOKEN: ${PAYSUITE_TOKEN:-}
       DOCUMENT_SECRET: ${DOCUMENT_SECRET:?set independent document key}
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:?set SMS account}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:?set SMS token}

@@ -4,20 +4,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 interface PaymentProvider {
-    boolean sandbox();
-    void validate(boolean local);
+    boolean sandbox(boolean local);
+    void validate(boolean local, boolean live);
 
     enum Cash implements PaymentProvider {
         INSTANCE;
-        public boolean sandbox() { return false; }
-        public void validate(boolean local) {}
+        public boolean sandbox(boolean local) { return false; }
+        public void validate(boolean local, boolean live) {}
     }
 
     enum MobileMoney implements PaymentProvider {
         MPESA, EMOLA;
-        public boolean sandbox() { return true; }
-        public void validate(boolean local) {
-            if (!local) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        public boolean sandbox(boolean local) { return local; }
+        public void validate(boolean local, boolean live) {
+            if (!local && !live) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
 

@@ -266,6 +266,7 @@ class MatchingTest extends ApiTest {
         var driver=login("STANDARD");
         var path=finish(driver);
         var payment=call(rider,post(path+"/payment"),Map.of("method",method),200);
+        call(rider,post(path+"/checkout"),Map.of(),503);
         call(rider,post(path+"/payment"),Map.of("method","CASH"),409);
         var ref=payment.get("reference").asText();
         call(rider,post(path+"/simulate"),Map.of("reference",ref,"method",method,"gross",1),409);
@@ -281,6 +282,25 @@ class MatchingTest extends ApiTest {
         var user=login(null);
         db.sql("INSERT INTO user_roles VALUES (?,'ADMIN')").param(user.id()).update();
         return new Account(user.id(),"Bearer "+postJson("auth/otp/verify",answer(request()),200).get("accessToken").asText());
+    }
+
+    @Test void mobileSettlementCreatesOneRealCreditOnlyAfterConfirmation() throws Exception {
+        var driver=login("STANDARD");
+        var path=finish(driver);
+        var trip=UUID.fromString(path.substring(path.lastIndexOf('/')+1));
+        db.sql("""
+            INSERT INTO payments(trip_id,method,gross,commission,sandbox,provider_id,checkout_url)
+            VALUES (?, 'EMOLA',18000,2700,false,?, 'https://paysuite.tech/checkout/demo')
+            """).params(trip,UUID.randomUUID().toString()).update();
+        assertFalse(call(driver,get("/api/v1/drivers/me/wallet"),null,200).has("cash"));
+        call(driver,post(path+"/cash"),null,409);
+        var sql="UPDATE payments SET paid_at=now(),provider_receipt=? WHERE trip_id=? AND paid_at IS NULL";
+        String receipt=UUID.randomUUID().toString();
+        assertEquals(1,db.sql(sql).params(receipt,trip).update());
+        assertEquals(0,db.sql(sql).params(receipt,trip).update());
+        var wallet=call(driver,get("/api/v1/drivers/me/wallet"),null,200);
+        assertEquals(15300,wallet.at("/cash/balance").asLong());
+        assertEquals(0,wallet.at("/cash/cash").asLong());
     }
 
     @Test void documentsAndDecisionsRequireIndependentAdmin() throws Exception {
