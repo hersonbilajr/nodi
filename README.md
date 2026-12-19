@@ -1,7 +1,7 @@
 # NODI
 ![CI](https://github.com/hersonbilajr/nodi/actions/workflows/ci.yml/badge.svg)
 
-**v1.1.0 · Etapa 8** · [Experimentar o painel](https://nodi-maputo.bluechasm128.chatgpt.site) com dados fictícios. Recarregar a página repõe os dados iniciais.
+**v1.1.0 · Etapa 8** · [Experimentar o painel](https://hersonbilajr.github.io/nodi/) com dados fictícios. Recarregar a página repõe os dados iniciais.
 
 O [piloto no Railway](https://api-piloto-c016706e.up.railway.app) usa uma base separada. O início de sessão por SMS está desactivado. O [estado da API](https://api-piloto-c016706e.up.railway.app/actuator/health) indica se o backend está disponível. O alojamento experimental é temporário.
 
