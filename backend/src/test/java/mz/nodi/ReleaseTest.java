@@ -9,6 +9,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class ReleaseTest extends ApiTest {
+    @Test void disabledSmsRejectsRequestsAndStillRequiresIndependentKeys() {
+        var env=new MockEnvironment();
+        env.setActiveProfiles("production");
+        env.setProperty("NODI_SMS_DISABLED","true");
+        env.setProperty("JWT_SECRET",Base64.getEncoder().encodeToString(new byte[48]));
+        assertThrows(IllegalStateException.class,()->new OtpDelivery(env));
+        env.setProperty("DOCUMENT_SECRET",Base64.getEncoder().encodeToString(new byte[32]));
+        var delivery=new OtpDelivery(env);
+        var error=assertThrows(ResponseStatusException.class,()->delivery.deliver("+258840000000","123456"));
+        assertEquals(503,error.getStatusCode().value());
+    }
+
     @Test void deploymentFailsClosed() {
         var env=new MockEnvironment();
         assertThrows(IllegalStateException.class,()->new OtpDelivery(env));
