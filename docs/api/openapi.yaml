@@ -1322,17 +1322,30 @@
                           "metres": {
                             "type": "integer",
                             "format": "int64"
+                          },
+                          "method": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "sandbox": {
+                            "type": "boolean",
+                            "nullable": true
                           }
                         }
                       }
                     },
                     "simulation": {
                       "type": "boolean"
+                    },
+                    "mobileMoney": {
+                      "type": "boolean",
+                      "description": "Cobrança móvel activa em produção"
                     }
                   },
                   "required": [
                     "items",
-                    "simulation"
+                    "simulation",
+                    "mobileMoney"
                   ]
                 }
               }
@@ -1431,6 +1444,9 @@
           },
           "409": {
             "description": "Estado incompatível ou repetição inválida"
+          },
+          "503": {
+            "description": "Cobrança móvel indisponível"
           }
         },
         "requestBody": {
@@ -2683,6 +2699,63 @@
             }
           }
         ]
+      }
+    },
+    "/history/{id}/checkout": {
+      "post": {
+        "summary": "Abrir ou reutilizar o checkout PaySuite da viagem do passageiro",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checkout pendente. A abertura do link não liquida a viagem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida"
+          },
+          "403": {
+            "description": "Acesso negado"
+          },
+          "409": {
+            "description": "Estado incompatível ou repetição inválida"
+          },
+          "503": {
+            "description": "Cobrança móvel indisponível"
+          },
+          "404": {
+            "description": "Viagem indisponível"
+          }
+        }
       }
     }
   },

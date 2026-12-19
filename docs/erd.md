@@ -189,6 +189,10 @@ erDiagram
         bigint gross
         bigint commission
         boolean sandbox
+        text provider_id UK
+        text checkout_url
+        text provider_receipt UK
+        timestamptz next_check
         timestamptz paid_at
     }
     RATINGS {

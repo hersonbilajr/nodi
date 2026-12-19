@@ -39,6 +39,15 @@ class ReleaseTest extends ApiTest {
         env.setProperty("TWILIO_FROM","NODI");
         var service=new OtpDelivery(env);
         assertThrows(ResponseStatusException.class,()->service.deliver("invalid","123456"));
+        var accepted=new OtpDelivery(env,request->{
+            assertEquals("api.twilio.com",request.uri().getHost());
+            assertEquals("POST",request.method());
+            assertTrue(request.headers().firstValue("Authorization").isPresent());
+            return 201;
+        });
+        assertNull(accepted.deliver("+258840000000","123456"));
+        var refused=new OtpDelivery(env,request->429);
+        assertThrows(ResponseStatusException.class,()->refused.deliver("+258840000000","123456"));
     }
 
     @Test void restrictMetricsAndRejectPrivateFields() throws Exception {

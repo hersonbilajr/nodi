@@ -15,9 +15,22 @@ import org.springframework.web.server.ResponseStatusException;
 class OtpDelivery {
     private final boolean local, disabled;
     private final String account, token, sender;
-    private final HttpClient http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+    interface Transport {
+        int send(HttpRequest request) throws java.io.IOException, InterruptedException;
+    }
+    private final Transport transport;
 
-    OtpDelivery(Environment env) {
+    private static Transport twilio() {
+        var http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+        return request -> http.send(request,HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
+
+
+    @org.springframework.beans.factory.annotation.Autowired
+    OtpDelivery(Environment env) { this(env,twilio()); }
+
+    OtpDelivery(Environment env, Transport transport) {
+        this.transport=transport;
         var profiles=List.of(env.getActiveProfiles());
         local=profiles.equals(List.of("local"));
         if(!local && !profiles.equals(List.of("production")))
@@ -47,7 +60,7 @@ class OtpDelivery {
             .header("Content-Type","application/x-www-form-urlencoded")
             .POST(HttpRequest.BodyPublishers.ofString(form)).build();
         try {
-            int status=http.send(request,HttpResponse.BodyHandlers.discarding()).statusCode();
+            int status=transport.send(request);
             if(status==201) return null;
         } catch(InterruptedException e) {
             Thread.currentThread().interrupt();
