@@ -7,6 +7,8 @@ async function api(path:string, body?:object, token?:string) {
     headers:{...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},
     body:body instanceof FormData?body:body?JSON.stringify(body):undefined})
   if(res.status===401 && token)throw new Expired('Sessão expirada.')
+  if(path.startsWith('auth/otp/') && [401,403].includes(res.status))
+    throw new Error('Verificação indisponível ou código inválido.')
   if (!res.ok) throw new Error(res.status===403?'A tua conta não tem acesso administrativo.':
     res.status===429?'Limite atingido. Tenta mais tarde.':'O pedido falhou. Verifica os dados e tenta novamente.')
   if(res.headers.get('content-type')?.includes('image/jpeg'))return res.blob()

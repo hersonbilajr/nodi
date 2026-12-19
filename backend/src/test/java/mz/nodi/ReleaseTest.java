@@ -36,6 +36,7 @@ class ReleaseTest extends ApiTest {
         env.setProperty("JWT_SECRET",env.getProperty("DOCUMENT_SECRET"));
         assertThrows(IllegalStateException.class,()->new OtpDelivery(env));
         env.setProperty("JWT_SECRET",Base64.getEncoder().encodeToString(new byte[48]));
+        env.setProperty("TWILIO_FROM","NODI");
         var service=new OtpDelivery(env);
         assertThrows(ResponseStatusException.class,()->service.deliver("invalid","123456"));
     }

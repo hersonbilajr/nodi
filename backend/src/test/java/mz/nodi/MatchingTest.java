@@ -266,6 +266,7 @@ class MatchingTest extends ApiTest {
         var driver=login("STANDARD");
         var path=finish(driver);
         var payment=call(rider,post(path+"/payment"),Map.of("method",method),200);
+        call(rider,post(path+"/checkout"),Map.of(),503);
         call(rider,post(path+"/payment"),Map.of("method","CASH"),409);
         var ref=payment.get("reference").asText();
         call(rider,post(path+"/simulate"),Map.of("reference",ref,"method",method,"gross",1),409);

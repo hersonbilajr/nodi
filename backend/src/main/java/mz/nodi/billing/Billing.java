@@ -17,9 +17,11 @@ public class Billing {
     private final JdbcClient db;
     private final boolean local;
     private final int bps;
+    private final PaySuite gateway;
 
-    Billing(JdbcClient db, Environment env, @Value("${COMMISSION_BPS:1500}") int bps) {
+    Billing(JdbcClient db, PaySuite gateway, Environment env, @Value("${COMMISSION_BPS:1500}") int bps) {
         this.db = db;
+        this.gateway = gateway;
         this.local = env.matchesProfiles("local");
         if (bps < 0 || bps > 10000) throw new IllegalArgumentException("Invalid commission");
         this.bps = bps;
@@ -58,14 +60,34 @@ public class Billing {
         if (ride.gross()<=0 || !Set.of("COMPLETED","CANCELLED").contains(ride.status()))
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         PaymentProvider provider=PaymentProvider.forMethod(choice.method());
-        provider.validate(local);
+        provider.validate(local,gateway.enabled());
         db.sql("""
             INSERT INTO payments(trip_id,method,gross,commission,sandbox)
             VALUES (?,?,?,round(?::numeric * ? / 10000),?) ON CONFLICT(trip_id) DO NOTHING
-            """).params(id,choice.method(),ride.gross(),ride.gross(),bps,provider.sandbox()).update();
+            """).params(id,choice.method(),ride.gross(),ride.gross(),bps,provider.sandbox(local)).update();
         var result=payment(id);
         if (!result.method().equals(choice.method())) throw new ResponseStatusException(HttpStatus.CONFLICT);
         return result;
+    }
+
+    // The payment row and its unique reference are committed before contacting PaySuite.
+    @PostMapping("/history/{id}/checkout")
+    @Transactional
+    public Map<String,String> checkout(java.security.Principal principal,@PathVariable UUID id) {
+        UUID user=UUID.fromString(principal.getName());
+        if (!gateway.enabled()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        if (!user.equals(lock(id,user).passenger())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        Payment pending=payment(id);
+        if (pending.paid() || pending.sandbox() || pending.method().equals("CASH"))
+            throw new ResponseStatusException(HttpStatus.CONFLICT);
+        String url=db.sql("SELECT checkout_url FROM payments WHERE trip_id=? AND checkout_url IS NOT NULL")
+            .param(id).query(String.class).optional().orElseGet(()->{
+                var checkout=gateway.create(new PaySuite.Order(pending.reference(),pending.gross(),pending.method()));
+                db.sql("UPDATE payments SET provider_id=?,checkout_url=?,next_check=now() WHERE trip_id=?")
+                    .params(checkout.id(),checkout.url(),id).update();
+                return checkout.url();
+            });
+        return Map.of("url",url);
     }
 
     @PostMapping("/history/{id}/cash")
@@ -128,14 +150,14 @@ public class Billing {
               CASE WHEN ? THEN driver_id ELSE passenger_id END=?
             ORDER BY t.created_at DESC,t.id LIMIT 20 OFFSET ?
             """).params(user,user,driver,user,offset).query().listOfRows();
-        return Map.of("items",items,"simulation",local);
+        return Map.of("items",items,"simulation",local,"mobileMoney",gateway.enabled());
     }
 
     @GetMapping("/drivers/me/wallet")
     public Map<String,Object> wallet(java.security.Principal principal) {
         return db.sql("""
             SELECT sandbox,sum(gross) AS gross,sum(commission) AS commission,sum(net) AS net,
-                   sum(delta) AS balance,sum(gross) FILTER (WHERE method='CASH') AS cash
+                   sum(delta) AS balance,coalesce(sum(gross) FILTER (WHERE method='CASH'),0) AS cash
             FROM driver_ledger WHERE driver_id=? GROUP BY sandbox ORDER BY sandbox
             """).param(UUID.fromString(principal.getName())).query().listOfRows().stream()
             .collect(java.util.stream.Collectors.toMap(row->Boolean.TRUE.equals(row.get("sandbox"))?"simulation":"cash",row->row));

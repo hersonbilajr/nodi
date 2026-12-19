@@ -29,7 +29,7 @@ class OtpDelivery {
         if(!local) {
             String documentKey=env.getProperty("DOCUMENT_SECRET","");
             if((!disabled && (!account.matches("AC[a-fA-F0-9]{32}") || token.isBlank() ||
-               !sender.matches("[+][1-9][0-9]{7,14}"))) || Base64.getDecoder().decode(documentKey).length<32 ||
+               !sender.matches("[+][1-9][0-9]{7,14}|(?=.*[A-Za-z])[A-Za-z0-9 ]{1,11}"))) || Base64.getDecoder().decode(documentKey).length<32 ||
                Arrays.equals(Base64.getDecoder().decode(documentKey),Base64.getDecoder().decode(env.getRequiredProperty("JWT_SECRET"))))
                 throw new IllegalStateException("Missing SMS configuration or independent document key");
         }
