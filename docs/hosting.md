@@ -27,7 +27,7 @@ git push -u origin feature/etapa-8-painel-publico
 gh pr create --base develop --head feature/etapa-8-painel-publico --title "feat: publish isolated administrative demo" --body-file docs/hosting.md
 ```
 
-A etapa continua aberta até alojar e testar o backend, PostGIS, Redis, OSRM e o gateway HTTPS com segredos separados. Não expor o perfil local. Consultar [operação](release.md). Só após integrar e validar a versão completa em main, executar na raiz.
+O piloto foi implantado a 17 de Dezembro de 2026. O Railway confirmou o formulário de acesso, o estado UP, a recusa de métricas sem sessão e uma rota de Maputo. A autenticação por SMS permanece desactivada. Ver [configuração e testes](railway.md). O domínio depende do crédito experimental. Os comandos abaixo documentam a publicação a partir da raiz após integração em main. Se a versão já existir, não recriar a tag.
 
 ```powershell
 git switch main
