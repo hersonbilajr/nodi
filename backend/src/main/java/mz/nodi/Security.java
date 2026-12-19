@@ -28,7 +28,7 @@ class Security {
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("nodi"));
         return decoder;
     }
-    @Bean SecurityFilterChain api(HttpSecurity http) throws Exception {
+    @Bean SecurityFilterChain api(HttpSecurity http, @Value("${NODI_SMS_DISABLED:false}") boolean smsDisabled) throws Exception {
         var roles = new JwtGrantedAuthoritiesConverter();
         roles.setAuthoritiesClaimName("roles");
         roles.setAuthorityPrefix("ROLE_");
@@ -36,12 +36,15 @@ class Security {
         converter.setJwtGrantedAuthoritiesConverter(roles);
         return http.csrf(c -> c.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a.requestMatchers("/api/v1/auth/**","/api/v1/shared","/actuator/health","/error").permitAll()
+            .authorizeHttpRequests(a -> {
+                if(smsDisabled) a.requestMatchers("/api/v1/auth/otp/**").denyAll();
+                a.requestMatchers("/api/v1/auth/**","/api/v1/shared","/actuator/health","/error").permitAll()
                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/trips/**").hasRole("PASSENGER")
                 .requestMatchers("/api/v1/drivers/**").hasRole("DRIVER")
-                .anyRequest().authenticated())
+                .anyRequest().authenticated();
+            })
             .oauth2ResourceServer(s -> s.jwt(j -> j.jwtAuthenticationConverter(converter))).build();
     }
 }
