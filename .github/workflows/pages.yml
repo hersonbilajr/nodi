@@ -30,7 +30,7 @@ jobs:
           npx vite build --config vite.demo.mjs --base /nodi/
           grep -q 'Demonstração NODI' dist/index.html
           grep -q '/nodi/assets/' dist/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: admin/dist
   deploy:
